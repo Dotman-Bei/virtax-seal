@@ -1,0 +1,11 @@
+FROM rust:1-alpine AS builder
+RUN apk add --no-cache musl-dev protobuf-dev
+WORKDIR /src
+COPY Cargo.toml Cargo.lock* ./
+COPY crates ./crates
+RUN RUSTFLAGS="-C target-feature=+crt-static" \
+    cargo build --release --target x86_64-unknown-linux-musl -p seal-host --bin seal-host
+
+FROM scratch
+COPY --from=builder /src/target/x86_64-unknown-linux-musl/release/seal-host /bin/seal-host
+ENTRYPOINT ["/bin/seal-host"]

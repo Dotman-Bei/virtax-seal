@@ -1,0 +1,46 @@
+# Drop-in virtax v0.1.27 cluster.toml service definitions for virtax-seal.
+# Replace <STORE_ID> with the sto_... ID output by deploy/bootstrap-secrets.sh,
+# and <IMAGE_TAG> with your pushed GHCR (or local registry) tag.
+
+[[cluster.host_services]]
+name = "seal-host"
+at = "169.254.169.254"
+image = "ghcr.io/dotman-bei/virtax-seal-host:v0.1.0"
+
+[cluster.host_services.config]
+trust_domain = "virtax.local"
+svid_ttl_seconds = 300
+identity_port = 80
+proxy_port = 8080
+admin_listen = "127.0.0.1:9400"
+guest_service_name = "seal-guest"
+
+[[cluster.host_services.config.proxy_routes]]
+name = "prod"
+upstream = "http://127.0.0.1:9500/prod"
+secret_env = "UPSTREAM_PROD_API_KEY"
+header_name = "Authorization"
+header_prefix = "Bearer "
+allow_forked = false
+required_labels = { env = "prod" }
+
+[[cluster.host_services.config.proxy_routes]]
+name = "sandbox"
+upstream = "http://127.0.0.1:9500/sandbox"
+secret_env = "UPSTREAM_SANDBOX_API_KEY"
+header_name = "Authorization"
+header_prefix = "Bearer "
+allow_forked = true
+required_labels = {}
+
+[cluster.host_services.variables]
+SEAL_CA_SEED = { store = "<STORE_ID>", name = "ca-seed" }
+SEAL_ADMIN_TOKEN = { store = "<STORE_ID>", name = "admin-token" }
+UPSTREAM_PROD_API_KEY = { store = "<STORE_ID>", name = "upstream-prod-api-key" }
+UPSTREAM_SANDBOX_API_KEY = { store = "<STORE_ID>", name = "upstream-sandbox-api-key" }
+
+[[cluster.guest_services]]
+name = "seal-guest"
+image = "ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0"
+hooks = ["before-capture", "after-start-from-point", "after-wake"]
+keeps = "/run/virtax-seal"
