@@ -1,0 +1,38 @@
+syntax = "proto3";
+package virtax.cluster;
+
+service Hosted {
+  rpc WhoIs(WhoIsRequest) returns (Placed);
+  rpc Call(stream HostedCallRequest) returns (stream HostedChunk);
+}
+
+message WhoIsRequest {
+  string address = 1;
+}
+
+message Placed {
+  string id = 1;
+  optional string on = 7;
+  int32 phase = 8;
+  string name = 10;
+  map<string, string> labels = 11;
+  repeated string tags = 12;
+  optional string from = 14;
+}
+
+message HostedCallStart {
+  string machine = 1;
+  string service = 2;
+  string method = 3;
+}
+
+message HostedChunk {
+  bytes bytes = 1;
+}
+
+message HostedCallRequest {
+  oneof request {
+    HostedCallStart start = 1;
+    HostedChunk chunk = 2;
+  }
+}

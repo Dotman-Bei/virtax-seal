@@ -1,0 +1,42 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/seal-core",
+    "crates/seal-host",
+    "crates/seal-guest",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[workspace.dependencies]
+base64 = "0.22.1"
+ed25519-dalek = { version = "2.1.1", features = ["pkcs8", "rand_core", "zeroize"] }
+hex = "0.4.3"
+hkdf = "0.12.4"
+hyper = "1.5"
+hyper-util = { version = "0.1.10", features = ["tokio"] }
+libc = "0.2.164"
+prost = "0.13.3"
+rand = "0.8.5"
+rcgen = { version = "0.13.2", default-features = false, features = ["crypto", "pem", "ring"] }
+reqwest = { version = "0.12.9", default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
+rustls-pki-types = "1.10.0"
+serde = { version = "1.0.215", features = ["derive"] }
+serde_json = "1.0.133"
+sha2 = "0.10.8"
+subtle = "2.6.1"
+tempfile = "3.14.0"
+thiserror = "1.0.69"
+time = "0.3.36"
+tokio = { version = "1.41.1", features = ["macros", "net", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-stream = { version = "0.1.16", features = ["net"] }
+tonic = { version = "0.12.3", default-features = false, features = ["codegen", "prost", "transport"] }
+tonic-build = "0.12.3"
+tower = { version = "0.4.13", features = ["util"] }
+tracing = "0.1.40"
+tracing-subscriber = { version = "0.3.18", features = ["env-filter", "json"] }
+uuid = { version = "1.11.0", features = ["v4"] }
+zeroize = { version = "1.8.1", features = ["derive"] }

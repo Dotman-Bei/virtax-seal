@@ -1,0 +1,57 @@
+syntax = "proto3";
+package seal.guest.v1;
+
+service Agent {
+  rpc Status(StatusRequest) returns (StatusResponse);
+  rpc Revoke(RevokeRequest) returns (RevokeResponse);
+  rpc Refresh(RefreshRequest) returns (RefreshResponse);
+}
+
+message StatusRequest {}
+
+message HookRecord {
+  string moment = 1;
+  uint64 at_unix = 2;
+  uint64 duration_ms = 3;
+  uint32 scrubbed_files = 4;
+  uint64 zeroized_bytes = 5;
+  bool pre_capture_files_absent = 6;
+  string note = 7;
+}
+
+message StatusResponse {
+  string machine_id = 1;
+  string machine_id_file = 2;
+  string spiffe_id = 3;
+  bool svid_present = 4;
+  uint64 svid_expires_unix = 5;
+  uint64 token_epoch = 6;
+  uint32 entropy_reseeded_count = 7;
+  uint32 revoked_count = 8;
+  repeated HookRecord hook_history = 9;
+}
+
+message RevokeRequest {
+  string reason = 1;
+  bool re_attest = 2;
+}
+
+message RevokeResponse {
+  uint32 scrubbed_files = 1;
+  uint64 zeroized_bytes = 2;
+  bool re_attested = 3;
+  string new_spiffe_id = 4;
+  uint64 new_token_epoch = 5;
+  uint64 duration_ms = 6;
+}
+
+message RefreshRequest {
+  string reason = 1;
+}
+
+message RefreshResponse {
+  string spiffe_id = 1;
+  uint64 svid_expires_unix = 2;
+  uint64 token_epoch = 3;
+  uint64 duration_ms = 4;
+}
