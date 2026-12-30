@@ -1,0 +1,16 @@
+{
+  "name": "@virtax-seal/seal-verify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/verifier.js",
+  "scripts": {
+    "build": "tsc -b",
+    "verify": "tsx src/cli.ts run",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@virtax-seal/seal-ctl": "*",
+    "virtax": "0.1.27"
+  }
+}
