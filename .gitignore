@@ -1,0 +1,28 @@
+# Secrets & local state (never commit)
+.env
+.env.*
+!.env.example
+storage-state*.json
+*.pem
+*.key
+
+# Build artifacts & dependencies
+node_modules/
+dist/
+build/
+target/
+__pycache__/
+*.pyc
+.venv/
+venv-voice/
+
+# Demo scratch outputs
+demo/out/
+demo/tmp/
+*.mp4
+*.wav
+*.onnx
+
+# OS / editor
+.DS_Store
+Thumbs.db
