@@ -3,33 +3,37 @@
 - **Event / Project:** virtax Holiday Hackathon (by boxd)
   - Rules / Hackathon page: `https://virtax.dev/hackathon/`
   - Submit page: `https://virtax.dev/hackathon/submit/`
-- **Canonical Repo:** `Dotman-Bei/virtax-holiday-hackathon-2026` *(private — pipeline-created; rename to `<project-slug>` after Step `0` picks the winning project name)*
+- **Canonical Repo:** `Dotman-Bei/virtax-holiday-hackathon-2026` *(private — pipeline-created; Step `0` will rename to `<project-slug>` after picking the winning brief; must be flipped **public** before submission in Step `3`)*
 - **Local Clone:** `c:\Users\bamig\Documents\VIBE CODE\Heisbei Builds\virtax-holiday-hackathon-2026`
+- **Resource Pack:** [`docs/resources/2026-12-30-virtax-holiday-hackathon/INDEX.md`](../resources/2026-12-30-virtax-holiday-hackathon/INDEX.md) *(commit `1319274` — verified by `guide`)*
 - **Tollgate Report:** [`docs/tollgate/2026-12-30-tollgate.md`](../tollgate/2026-12-30-tollgate.md)
-  - Verdicts: `0a: CLEAR · 0: CLEAR · 1: CLEAR · 1.5: CLEAR (if UI) · 2: CLEAR (pending Stack Rows) · 2.5: CLEAR (Row 20 deferred) · 3: CLEAR`
+  - Verdicts: `0a: DONE/CLEAR · 0: CLEAR · 1: CLEAR · 1.5: CLEAR (if UI) · 2: CLEAR (pending Stack Rows + real KVM worker host) · 2.5: CLEAR (Row 20 deferred) · 3: CLEAR`
 - **Routing Profile:** `gemini` *(default from `.agents/routing.json`; all Gemini Neon/Carbon/Helium/Hydrogen variants available; Claude 5.5 not in live enum)*
-- **Current Time / Deadline:** `2026-12-30 14:33 CET` → **`2027-01-02 23:59 CET`** (~**81 hours** remaining)
-- **Prize Goal:** 1st Place (**$10,000**) out of $15,000 pool ($10k / $3k / $2k)
+- **Current Time / Deadline:** `2026-12-30 14:56 CET` → **`2027-01-02 23:59 CET`** (~**81 hours** remaining)
+- **Prize Goal:** 1st Place (**\$10,000**) out of \$15,000 pool (\$10k / \$3k / \$2k)
 
 ---
 
-## Goal & Strategy Decisions
+## Goal & Strategy Decisions (Updated After Step `0a` Verification)
 
-- **Pipeline Strategy (Steps to Run):** Run full **`0a → 0 → 1 → 1.5 (if UI) → 2 → 2.5 → 3`**.
-  - **Step `0a` (`resource-extractor`) — RUN:** Essential. `virtax` is a specialized Rust microVM virtualization platform (`machines`, `disks`, `networks`, `points`) with specific APIs, licensing, hackathon rules, judging rubric, and submission form requirements. Do **not** guess criteria or API signatures.
-  - **Step `0` (`idea-forge`) — RUN:** Essential to pick a single 1st-place-caliber idea that leverages your skills (TypeScript/React, Python, plus available Rust `1.99.0` toolchain) and fits the ~81-hour window.
-  - **Step `1` (`architect`) — RUN:** Spec, TDD plans, `manifest.json`, and `submission-draft.md`. Also append `Stack requirements` (including Linux/KVM or remote VM reality check!).
-  - **Step `1.5` (`frontend-taste`) — RUN if UI:** Highly recommended if the winning brief includes a web dashboard/control plane/interactive sandbox explorer (`## Frontend contract`). Strong visual polish is a major edge for the $10k prize & demo video.
-  - **Step `2` (`orchestrator`) — RUN:** Autonomous build with `build-executor` / `build-executor-pro`.
-  - **Step `2.5` (`demo-studio`) — RUN:** Recorded narrated demo video (`ffmpeg 9.0.2` + `libx264` + `aac` + `libass` + `Python 3.12` + `Node 22` all ready on this machine). Crucial for judges evaluating infra projects without wanting to install a hypervisor locally.
-  - **Step `3` (`gate-concierge`) — RUN (2 passes: preflight after Step `1`, closing after Step `2`):** Submission form (`https://virtax.dev/hackathon/submit/`), optional repo-public flip, live deploy / video URL verification.
-- **Preliminary Track / Angle Shortlist (≤3 — verify verbatim in Step `0a`):**
-  *Note: Public search indicates this is a single-challenge "$15k pool ($10k / $3k / $2k) — build something cool on virtax" hackathon with suggested build categories rather than separate sponsor tracks. Step `0a` will verify verbatim.*
-  1. **AI Agent Sandboxes / Branching Workspaces (on `points` + `machines` + TS/React UI + Python SDK):** Fits your TypeScript/React + Python skills directly, aligns with `boxd`'s core AI-agent-sandbox narrative, high demo visual wow factor.
-  2. **Managed Platform / Control Plane on virtax (e.g., managed DB, ephemeral preview environments, or HA/failover orchestrator):** High practical utility for `virtax` adopters; strong TS/React + API/orchestration fit.
-  3. **Python SDK / Developer Tooling + Observability / Metering / Log Shipper:** Strong Python/TS fit and guaranteed shippability within 81 hours — strongest as either a crisp standalone tool with live UI or a bundled SDK layer inside #1/#2.
-- **Risk Appetite Recommendation:** **`balanced` leaning `novel-wow` on concept, `safe-feasible` on infra execution.** With **~81 hours** left and targeting **1st place ($10,000)**, a generic CRUD wrapper or thin CLI won't win $10k — pick a sharp, unmistakable `virtax`-native killer feature (especially exploiting `points` live snapshots / fast microVM branching), while keeping the runtime/demo strictly verifiable on whatever Linux/KVM or remote VM setup you have. *Final call is yours in Step `0` kickoff.*
-- **Sponsor / Docs Extraction Depth:** **Deep on `virtax` core only** — exact API/CLI endpoints, SDKs, `machines` / `disks` / `networks` / `points` primitives, install/runtime requirements (Linux/KVM/cloud VM options), license terms, hackathon rules, verbatim judging criteria & weights, submit form fields (`https://virtax.dev/hackathon/submit/`), and prior art / existing public hackathon entries (e.g., failover agents, etc.). No external Web3/sponsor tracks unless `virtax.dev/hackathon/` names partners.
+- **Judging Reality (Verbatim):** **NO numeric weights — pure engineering review:** *"The virtax team judges the technology: what an entry does with virtax, how hard the problem is and how well it is built. Not the presentation or the business idea. We may ask to see an entry run."*
+  - Implication: **Prioritize hard, real, deep `virtax` engineering over flashy slides.** A real working system exploiting `virtax`-native internals beats a slick wrapper every time.
+  - Mandatory README sections: **what it does**, **how to run it (on virtax)**, **what is new** (built during Dec 21 – Jan 2).
+  - Video cap: **≤ 3 minutes** (screen recording showing it actually run).
+- **Mandatory Pre-Submission Gates (for Step `3` / user right away):**
+  1. Register team at `https://virtax.dev/hackathon/#register`
+  2. Join `#virtax-hackathon` on boxd Discord (`https://discord.gg/ka46ermEUB`)
+  3. Star `boxd-sh/virtax` on GitHub
+  4. Flip repo public + submit via `https://virtax.dev/hackathon/submit/` (no login, no CAPTCHA)
+- **Pipeline Strategy (Steps to Run):** **`0a (DONE) → 0 → 1 → 1.5 (only if UI genuinely adds value) → 2 → 2.5 → 3`**.
+  - Note: Because judges explicitly discount presentation over engineering, Step `1.5` (`/frontend-taste`) should run **only if** the winning brief's spec includes a `## Frontend contract` (a clean operational dashboard/console or visualizer is useful, not mandatory fluff).
+- **Track / Angle Shortlist (≤3 — verified from `tracks.md` + `prior-art.md`):**
+  *Single open-ended challenge ("Build something cool on virtax"). NO separate tracks, NO external sponsors.*
+  1. **Native Host & Guest Services (`[[cluster.host_services]]` + `[[cluster.guest_services]]` + lifecycle hooks):** Widely underexplored! Only minimal `try-who`/`try-echo` examples exist; `before-capture`, `after-start-from-point`, and `after-wake` hooks + `WhoIs`/`Call` open rich systems territory (e.g., fork-safe identity/secrets/lease/metadata/observability/service-mesh/state coordination inside every VM).
+  2. **Hard Infra / Integration Points (placement plugin, RBAC/multi-tenant policy proxy, BGP/routing, custom API endpoint, distributed storage/pool tooling, deterministic live-cluster verification harness):** Directly targets `virtax.dev/roadmap/` gaps with far less crowding than generic AI sandboxes (6+ entries) or Postgres fork wrappers (2 entries).
+  3. **Targeted `virtax` Apps / Developer Tooling (skip stale ideas!):** Do **NOT** pitch a Python SDK, AWS/GCP/Terraform installer, or Windows `vx` CLI (all already shipped!). Avoid generic AI sandboxes unless the core mechanism is genuinely novel and deep under the hood.
+- **Risk Appetite Recommendation:** **`novel-wow` (deep systems engineering, narrow sharp scope).** To beat entries like *Understudy*, *Headstart*, *virtax-rewind*, *virtax-cut*, and *multiverse*, pick a hard, unmistakable `virtax`-native technical problem that can be **proven live on a real `virtax` cluster** within ~81 hours (with `virtax/testing` fake control plane backing fast unit/integration TDD).
+- **Sponsor / Docs Extraction Depth:** **Complete** (`docs/resources/2026-12-30-virtax-holiday-hackathon/`). Known gap: auth-gated Discord `#virtax-hackathon` / `#virtax-bugs`.
 
 ---
 
@@ -37,12 +41,12 @@
 
 | Step | Seat | Status | Active Model | Committed Baton |
 |---|---|---|---|---|
-| `0a` | `resource-extractor` | **NEXT** | Recommended: `Gemini Neon (High)` | `docs/resources/<date>-virtax-holiday-hackathon/` + updated tollgate |
-| `0` | `idea-forge` | Pending | Recommended: `Gemini Neon (Extra)` | `docs/idea-forge/<date>-<slug>-brief.md` (+ repo rename) |
+| `0a` | `resource-extractor` | **DONE** (`1319274`) | `Gemini Neon (High)` | `docs/resources/2026-12-30-virtax-holiday-hackathon/` + updated tollgate |
+| `0` | `idea-forge` | **NEXT** | Recommended: `Gemini Neon (Extra)` | `docs/idea-forge/<date>-<slug>-brief.md` (+ repo rename) |
 | `1` | `architect` | Pending | Recommended: `Gemini Neon (Extra)` | `docs/build/{specs,plans,manifest.json}` + `docs/gates/submission-draft.md` |
-| `1.5` | `frontend-taste` | Pending (if UI) | Recommended: `Gemini Neon (High)` | `docs/design/frontend-reference.md`, `docs/design/ref/`, `frontend-ui` plan |
+| `1.5` | `frontend-taste` | Pending *(if `## Frontend contract`)* | Recommended: `Gemini Neon (High)` | `docs/design/frontend-reference.md`, `docs/design/ref/`, `frontend-ui` plan |
 | `2` | `orchestrator` | Pending | Recommended: `Gemini Neon (High)` | Verified scoped task commits on canonical branch |
-| `2.5` | `demo-studio` | Pending | Recommended: `Gemini Carbon (High)` | `docs/demo/*-demo-script.md`, `demo/`, resolved video URL |
+| `2.5` | `demo-studio` | Pending *(≤ 3 min hard cap!)* | Recommended: `Gemini Carbon (High)` | `docs/demo/*-demo-script.md`, `demo/`, resolved video URL |
 | `3` | `gate-concierge` | Pending (2 passes) | Preflight: `Gemini Carbon (High)` · Closing: `Gemini Neon (High)` | `docs/gates/*-gate-ledger.md` + confirmed submission |
 
 *(Current `guide` session running as: `Gemini Helium (High)`)*
@@ -51,15 +55,16 @@
 
 ## Single Next Action
 
-Open a **fresh Antigravity session** with **Gemini Neon (High)** (`tier: top · effort: high`) and paste the filled **Step `0a` (`/resource-extractor`)** kickoff provided in chat. Return here once `docs/resources/` and the updated tollgate report are pushed to `Dotman-Bei/virtax-holiday-hackathon-2026`.
+Open a **fresh Antigravity session** with **Gemini Neon (Extra)** (`tier: top · effort: max`) and paste the filled **Step `0` (`/idea-forge`)** kickoff provided in chat. Return here once `docs/idea-forge/*-brief.md` is committed, pushed, and the repo is renamed to `<project-slug>`.
 
 ---
 
 ## Open Blockers / Watch Items
 
-- **Compute & KVM layout (probed 2026-12-30):**
-  - **Local WSL2 (`Ubuntu-24.04`):** **`/dev/kvm` + `vmx` AVAILABLE**, `8` vCPU, `7.4Gi` free RAM, `196G` free disk, `root` — strongest candidate for running live `virtax` microVMs **if** `virtax` supports kernel `5.10.16.3` (verify minimum kernel / `io_uring` / eBPF requirements in Step `0a`).
-  - **Remote SSH `heisbei` (AWS EC2):** `Ubuntu 26.04.1 LTS`, `2` vCPU, `4.2Gi` free RAM, `22G` free disk, `node v22.22.1`, `python3 3.14.4`, `docker` — **NO `/dev/kvm`**, **NO `vmx`/`svm`**. Great for deploying a public web UI/control plane/API server; **cannot** host KVM microVMs.
-  - Step `0a` must also check whether `virtax` provides any hosted sandbox/credits or non-KVM dev mode.
-- **No external Web3 CLIs (`forge`/`cast`/`sui`)** on host — expected N/A unless hackathon rules reveal a crypto/chain integration.
-- **Calendar squeeze (~81 hrs):** Do not let Step `0a` or `0` drag past today (`2026-12-30`). Aim to finish `0a + 0 + 1 (+ 1.5)` by early `2026-12-31`, build through `2027-01-01`, and reserve `2027-01-02` for polish, `demo-studio`, and `gate-concierge` submission well before `23:59 CET`.
+- **CRITICAL — Live `virtax-worker` host needed for Step `2` / `2.5`:**
+  - Stock local WSL2 (`5.10.16.3`) has `/dev/kvm` but **fails kernel `>= 6.17` + `CONFIG_MAPPING_DIRTY_HELPERS` + `nftables`** (good for `rustc 1.100.1`, `vx`, and `virtax/testing` only).
+  - Remote SSH `heisbei` (AWS EC2) has kernel `7.0.0` but **NO `/dev/kvm`** (cannot run `virtax-worker`; good for dashboard/API/control plane only).
+  - **Action needed from user (before Step `2`):** Provision a live `virtax` worker target — cleanest officially supported option is **GCP `n2-standard-8` (`ubuntu-2604-lts-amd64`, nested virt, kernel 7.0 out of the box)**, OR a bare-metal / nested-KVM Linux VPS (Ubuntu 24.04 HWE 6.17+ / 26.04 / Debian 13 backports), OR check whether the `bei` SSH host has `/dev/kvm` + kernel ≥ 6.17.
+- **Step `0a` Honest Gap:** Auth-gated boxd Discord (`#virtax-hackathon` & `#virtax-bugs`). User should join it anyway (mandatory registration gate) and flag any mid-hackathon organizer announcements or bug workarounds.
+- **Video hard cap:** `≤ 3 minutes` (strictly enforce in Step `2.5` `/demo-studio`).
+- **Calendar fit (~81 hrs):** Target Step `0` + `1` today (`2026-12-30` evening), build + live cluster verification through `2027-01-01`, and lock polish + `demo-studio` + `gate-concierge` submission on `2027-01-02` well before `23:59 CET`.
