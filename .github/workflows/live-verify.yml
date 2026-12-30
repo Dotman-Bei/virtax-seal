@@ -34,6 +34,21 @@ jobs:
           npm ci
           npm run build
 
+      - name: Free runner disk space for Virtax 20 GiB worker preflight
+        run: |
+          set -euo pipefail
+          echo "=== DISK BEFORE CLEANUP ==="
+          df -h /
+          sudo rm -rf \
+            /usr/local/lib/android \
+            /usr/share/dotnet \
+            /opt/ghc \
+            /usr/local/.ghcup \
+            /opt/hostedtoolcache/CodeQL \
+            /usr/share/swift
+          echo "=== DISK AFTER CLEANUP ==="
+          df -h /
+
       - name: Verify S9 host KVM & kernel requirements
         run: |
           set -euo pipefail
