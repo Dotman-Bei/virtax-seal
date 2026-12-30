@@ -9,6 +9,7 @@ storage-state*.json
 # Build artifacts & dependencies
 node_modules/
 dist/
+*.tsbuildinfo
 build/
 !docs/build/
 target/

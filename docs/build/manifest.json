@@ -1,0 +1,880 @@
+{
+  "project": "virtax-seal",
+  "spec": "docs/build/specs/2026-12-30-virtax-seal-design.md",
+  "subsystems": [
+    "seal-core",
+    "seal-host",
+    "seal-guest",
+    "seal-ops"
+  ],
+  "tasks": [
+    {
+      "id": "seal-core:1",
+      "subsystem": "seal-core",
+      "title": "Scaffold Rust workspace and compile wire-exact Virtax & Seal protobufs",
+      "plan": "docs/build/plans/2026-12-30-seal-core.md",
+      "depends_on": [],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "Cargo.toml",
+          "crates/seal-core/Cargo.toml",
+          "crates/seal-core/build.rs",
+          "crates/seal-core/proto/virtax/cluster/hosted.proto",
+          "crates/seal-core/proto/virtax/init/guest.proto",
+          "crates/seal-core/proto/seal/guest/v1/agent.proto",
+          "crates/seal-core/src/lib.rs",
+          "crates/seal-core/src/proto.rs",
+          "crates/seal-host/Cargo.toml",
+          "crates/seal-host/src/main.rs",
+          "crates/seal-guest/Cargo.toml",
+          "crates/seal-guest/src/main.rs"
+        ],
+        "modify": [],
+        "test": [
+          "crates/seal-core/tests/proto_wire.rs"
+        ]
+      },
+      "provides": [
+        "seal_core::proto::hosted::{HostedClient, HostedServer, WhoIsRequest, Placed, HostedCallRequest, HostedCallStart, HostedChunk}",
+        "seal_core::proto::guest::{GuestClient, GuestServer, ConfigureRequest, ConfigureAnswer, HookRequest, HookAnswer, Why, Hook}",
+        "seal_core::proto::agent::{AgentClient, AgentServer, StatusRequest, StatusResponse, HookRecord, RevokeRequest, RevokeResponse, RefreshRequest, RefreshResponse}"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-core --test proto_wire",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(core): scaffold Rust workspace and wire-exact virtax/seal protos",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-core:2",
+      "subsystem": "seal-core",
+      "title": "Implement Root CA, HKDF enclave key derivation, SPIFFE X.509 SVID & epoch-bound Ed25519 JWT crypto",
+      "plan": "docs/build/plans/2026-12-30-seal-core.md",
+      "depends_on": [
+        "seal-core:1"
+      ],
+      "effort": "xhigh",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-core/src/crypto.rs"
+        ],
+        "modify": [
+          "crates/seal-core/src/lib.rs"
+        ],
+        "test": [
+          "crates/seal-core/tests/crypto.rs"
+        ]
+      },
+      "provides": [
+        "SealAuthority::from_seed_str(&str, &str) -> Result<SealAuthority, CryptoError>",
+        "SealAuthority::ca_kid(&self) -> &str",
+        "SealAuthority::ca_cert_pem(&self) -> &str",
+        "SealAuthority::ca_public_key_b64(&self) -> String",
+        "SealAuthority::mint_svid(&self, &SvidRequest) -> Result<MintedSvid, CryptoError>",
+        "SealAuthority::verify_jwt(&self, &str, &str, u64, u64) -> Result<IdentityClaims, JwtVerifyError>",
+        "SealAuthority::derive_enclave_public_key_b64(&self, &str, &str) -> Result<String, CryptoError>",
+        "SealAuthority::sign_enclave(&self, &str, &str, &[u8]) -> Result<(String, String), CryptoError>",
+        "spiffe_id(&str, &str, Option<&str>) -> String"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-core --test crypto",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(core): add Root CA, HKDF enclave derivation, SPIFFE SVID and epoch JWT crypto",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-core:3",
+      "subsystem": "seal-core",
+      "title": "Implement fork-quarantine policy engine, first-seen latching types, and canonical 14-code errors",
+      "plan": "docs/build/plans/2026-12-30-seal-core.md",
+      "depends_on": [
+        "seal-core:1",
+        "seal-core:2"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-core/src/error.rs",
+          "crates/seal-core/src/policy.rs"
+        ],
+        "modify": [
+          "crates/seal-core/src/lib.rs"
+        ],
+        "test": [
+          "crates/seal-core/tests/policy.rs"
+        ]
+      },
+      "provides": [
+        "SealError",
+        "ProxyRouteConfig",
+        "KnownMachineRecord",
+        "PromotionRecord",
+        "EnclaveOwnerRecord",
+        "AuditEvent",
+        "CallerContext",
+        "evaluate_caller(&Placed, Option<&KnownMachineRecord>, Option<&PromotionRecord>, u64, &str) -> CallerContext",
+        "evaluate_proxy_route(&CallerContext, &Placed, Option<&PromotionRecord>, &[ProxyRouteConfig], &str) -> Result<ProxyRouteConfig, SealError>",
+        "evaluate_enclave_sign(&CallerContext, Option<&EnclaveOwnerRecord>) -> Result<(), SealError>",
+        "evaluate_enclave_create(&CallerContext, Option<&EnclaveOwnerRecord>, bool) -> Result<bool, SealError>"
+      ],
+      "requires": [
+        "seal_core::proto::hosted::{HostedClient, HostedServer, WhoIsRequest, Placed, HostedCallRequest, HostedCallStart, HostedChunk}",
+        "spiffe_id(&str, &str, Option<&str>) -> String"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-core --test policy",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(core): add fork-quarantine policy engine and canonical 14-code SealError",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-core:4",
+      "subsystem": "seal-core",
+      "title": "Build wire-accurate Unix-domain-socket mock `Hosted` server & UDS channel connector",
+      "plan": "docs/build/plans/2026-12-30-seal-core.md",
+      "depends_on": [
+        "seal-core:1",
+        "seal-core:2",
+        "seal-core:3"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "crates/seal-core/src/uds.rs",
+          "crates/seal-core/src/mock_hosted.rs"
+        ],
+        "modify": [
+          "crates/seal-core/src/lib.rs"
+        ],
+        "test": [
+          "crates/seal-core/tests/mock_hosted.rs"
+        ]
+      },
+      "provides": [
+        "connect_unix_channel(PathBuf) -> Result<tonic::transport::Channel, Box<dyn std::error::Error + Send + Sync>>",
+        "MockHostedHandle",
+        "MockHostedHandle::spawn(PathBuf) -> Result<Self, Box<dyn std::error::Error + Send + Sync>>",
+        "MockHostedHandle::register_machine(&self, &str, Placed)",
+        "MockHostedHandle::register_guest_socket(&self, &str, PathBuf)",
+        "MockHostedHandle::unregister_guest_socket(&self, &str)"
+      ],
+      "requires": [
+        "seal_core::proto::hosted::{HostedClient, HostedServer, WhoIsRequest, Placed, HostedCallRequest, HostedCallStart, HostedChunk}",
+        "seal_core::proto::agent::{AgentClient, AgentServer, StatusRequest, StatusResponse, HookRecord, RevokeRequest, RevokeResponse, RefreshRequest, RefreshResponse}"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-core --test mock_hosted",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(core): add UDS channel helper and wire-accurate mock Hosted server",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-host:1",
+      "subsystem": "seal-host",
+      "title": "Implement CLI flag parser, config loader, fail-fast admin token guard, and atomic `$VIRTAX_DATA` store",
+      "plan": "docs/build/plans/2026-12-30-seal-host.md",
+      "depends_on": [
+        "seal-core:3"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-host/src/lib.rs",
+          "crates/seal-host/src/config.rs",
+          "crates/seal-host/src/store.rs"
+        ],
+        "modify": [
+          "crates/seal-host/Cargo.toml"
+        ],
+        "test": [
+          "crates/seal-host/tests/store.rs"
+        ]
+      },
+      "provides": [
+        "HostFlags::parse_from<I, S>(I) -> Result<Self, String>",
+        "HostConfig",
+        "HostConfig::load_from_path(&Path) -> Result<Self, String>",
+        "HostConfig::validate_admin_token(&self, Option<&str>) -> Result<Option<String>, String>",
+        "DataStore::open(PathBuf, String) -> Result<Self, String>",
+        "DataStore::latch_machine(&self, &str, Option<String>, Option<&str>) -> Result<KnownMachineRecord, String>",
+        "DataStore::get_known_machine(&self, &str) -> Option<KnownMachineRecord>",
+        "DataStore::get_promotion(&self, &str) -> Option<PromotionRecord>",
+        "DataStore::upsert_promotion(&self, PromotionRecord) -> Result<PromotionRecord, String>",
+        "DataStore::get_epoch(&self, &str) -> u64",
+        "DataStore::bump_epoch(&self, &str) -> Result<u64, String>",
+        "DataStore::get_enclave_owner(&self, &str) -> Option<EnclaveOwnerRecord>",
+        "DataStore::insert_enclave_owner(&self, EnclaveOwnerRecord) -> Result<(), String>",
+        "DataStore::append_audit(&self, &str, Option<String>, Option<String>, serde_json::Value) -> Result<AuditEvent, String>",
+        "DataStore::query_audit(&self, u64, usize) -> (Vec<AuditEvent>, u64)",
+        "DataStore::snapshot(&self) -> StoreSnapshot"
+      ],
+      "requires": [
+        "ProxyRouteConfig",
+        "KnownMachineRecord",
+        "PromotionRecord",
+        "EnclaveOwnerRecord",
+        "AuditEvent"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-host --test store",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(host): add CLI flags, fail-fast admin token guard, and atomic VIRTAX_DATA store",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-host:2",
+      "subsystem": "seal-host",
+      "title": "Implement `Hosted` worker client (`WhoIs` + raw-protobuf `Hosted.Call`) and VM identity/enclave HTTP API",
+      "plan": "docs/build/plans/2026-12-30-seal-host.md",
+      "depends_on": [
+        "seal-core:2",
+        "seal-core:3",
+        "seal-core:4",
+        "seal-host:1"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-host/src/worker_client.rs",
+          "crates/seal-host/src/state.rs",
+          "crates/seal-host/src/identity_api.rs"
+        ],
+        "modify": [
+          "crates/seal-host/src/lib.rs"
+        ],
+        "test": [
+          "crates/seal-host/tests/identity_api.rs"
+        ]
+      },
+      "provides": [
+        "WorkerClient::connect(PathBuf) -> Result<Self, String>",
+        "WorkerClient::who_is(&self, &str) -> Result<Option<Placed>, String>",
+        "WorkerClient::call_guest_revoke(&self, &str, &str, &str, bool) -> Result<RevokeResponse, WorkerCallError>",
+        "HostAppState",
+        "identity_router(Arc<HostAppState>) -> axum::Router"
+      ],
+      "requires": [
+        "SealAuthority::from_seed_str(&str, &str) -> Result<SealAuthority, CryptoError>",
+        "SealAuthority::ca_kid(&self) -> &str",
+        "SealAuthority::ca_cert_pem(&self) -> &str",
+        "SealAuthority::ca_public_key_b64(&self) -> String",
+        "SealAuthority::mint_svid(&self, &SvidRequest) -> Result<MintedSvid, CryptoError>",
+        "SealAuthority::verify_jwt(&self, &str, &str, u64, u64) -> Result<IdentityClaims, JwtVerifyError>",
+        "SealAuthority::derive_enclave_public_key_b64(&self, &str, &str) -> Result<String, CryptoError>",
+        "SealAuthority::sign_enclave(&self, &str, &str, &[u8]) -> Result<(String, String), CryptoError>",
+        "SealError",
+        "evaluate_caller(&Placed, Option<&KnownMachineRecord>, Option<&PromotionRecord>, u64, &str) -> CallerContext",
+        "evaluate_enclave_sign(&CallerContext, Option<&EnclaveOwnerRecord>) -> Result<(), SealError>",
+        "evaluate_enclave_create(&CallerContext, Option<&EnclaveOwnerRecord>, bool) -> Result<bool, SealError>",
+        "connect_unix_channel(PathBuf) -> Result<tonic::transport::Channel, Box<dyn std::error::Error + Send + Sync>>",
+        "MockHostedHandle::spawn(PathBuf) -> Result<Self, Box<dyn std::error::Error + Send + Sync>>",
+        "DataStore::open(PathBuf, String) -> Result<Self, String>",
+        "HostConfig"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-host --test identity_api",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(host): add Hosted worker client and VM identity/enclave HTTP API",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-host:3",
+      "subsystem": "seal-host",
+      "title": "Implement secretless credential-injecting L7 proxy (`:8080`) with response leak guard",
+      "plan": "docs/build/plans/2026-12-30-seal-host.md",
+      "depends_on": [
+        "seal-host:2"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-host/src/proxy_api.rs"
+        ],
+        "modify": [
+          "crates/seal-host/src/lib.rs"
+        ],
+        "test": [
+          "crates/seal-host/tests/proxy_api.rs"
+        ]
+      },
+      "provides": [
+        "proxy_router(Arc<HostAppState>) -> axum::Router"
+      ],
+      "requires": [
+        "HostAppState",
+        "evaluate_proxy_route(&CallerContext, &Placed, Option<&PromotionRecord>, &[ProxyRouteConfig], &str) -> Result<ProxyRouteConfig, SealError>",
+        "SealError",
+        "MockHostedHandle::spawn(PathBuf) -> Result<Self, Box<dyn std::error::Error + Send + Sync>>"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-host --test proxy_api",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(host): add secretless credential-injecting proxy with leak guard",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-host:4",
+      "subsystem": "seal-host",
+      "title": "Implement bearer-authenticated admin API (`:9400`), graceful `Hosted.Call` revoke, and `seal-host` main binary",
+      "plan": "docs/build/plans/2026-12-30-seal-host.md",
+      "depends_on": [
+        "seal-host:2",
+        "seal-host:3"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-host/src/admin_api.rs",
+          "crates/seal-host/src/server.rs"
+        ],
+        "modify": [
+          "crates/seal-host/src/lib.rs",
+          "crates/seal-host/src/main.rs"
+        ],
+        "test": [
+          "crates/seal-host/tests/admin_api.rs"
+        ]
+      },
+      "provides": [
+        "admin_router(Arc<HostAppState>) -> axum::Router",
+        "RunningHostServers",
+        "start_host_servers(Arc<HostAppState>, std::net::IpAddr, u16, u16, Option<String>) -> Result<RunningHostServers, String>"
+      ],
+      "requires": [
+        "HostAppState",
+        "HostFlags::parse_from<I, S>(I) -> Result<Self, String>",
+        "HostConfig::load_from_path(&Path) -> Result<Self, String>",
+        "HostConfig::validate_admin_token(&self, Option<&str>) -> Result<Option<String>, String>",
+        "identity_router(Arc<HostAppState>) -> axum::Router",
+        "proxy_router(Arc<HostAppState>) -> axum::Router",
+        "WorkerClient::call_guest_revoke(&self, &str, &str, &str, bool) -> Result<RevokeResponse, WorkerCallError>",
+        "MockHostedHandle::spawn(PathBuf) -> Result<Self, Box<dyn std::error::Error + Send + Sync>>"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-host --test admin_api",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(host): add bearer admin API, graceful Hosted.Call revoke, and seal-host binary",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-guest:1",
+      "subsystem": "seal-guest",
+      "title": "Implement atomic SVID bundle I/O, zeroize-and-unlink scrubber, `/etc/machine-id` rotator, entropy stir, and `SIGHUP` signaler",
+      "plan": "docs/build/plans/2026-12-30-seal-guest.md",
+      "depends_on": [
+        "seal-core:1"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-guest/src/lib.rs",
+          "crates/seal-guest/src/config.rs",
+          "crates/seal-guest/src/hygiene.rs"
+        ],
+        "modify": [
+          "crates/seal-guest/Cargo.toml"
+        ],
+        "test": [
+          "crates/seal-guest/tests/hygiene.rs"
+        ]
+      },
+      "provides": [
+        "GuestConfig",
+        "SvidMaterial",
+        "ScrubReport",
+        "write_svid_bundle(&Path, &SvidMaterial) -> Result<(), String>",
+        "svid_files_present(&Path) -> bool",
+        "pre_capture_files_absent(&Path) -> bool",
+        "scrub_run_dir(&Path) -> Result<ScrubReport, String>",
+        "rotate_machine_id(&Path, &[u8]) -> Result<String, String>",
+        "stir_entropy_and_seed(&Path, &Path, &[u8]) -> Result<(), String>",
+        "signal_registered_pids(&Path) -> u32"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-guest --test hygiene",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(guest): add atomic SVID bundle I/O, scrubber, machine-id rotator, and entropy stir",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-guest:2",
+      "subsystem": "seal-guest",
+      "title": "Implement `virtax.init.Guest` + `seal.guest.v1.Agent` gRPC service and `seal-guest` main binary",
+      "plan": "docs/build/plans/2026-12-30-seal-guest.md",
+      "depends_on": [
+        "seal-core:1",
+        "seal-core:4",
+        "seal-guest:1"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "crates/seal-guest/src/service.rs"
+        ],
+        "modify": [
+          "crates/seal-guest/src/lib.rs",
+          "crates/seal-guest/src/main.rs"
+        ],
+        "test": [
+          "crates/seal-guest/tests/guest_service.rs"
+        ]
+      },
+      "provides": [
+        "SealGuestService::new() -> Self",
+        "serve_guest_unix(PathBuf, SealGuestService) -> Result<tokio::task::JoinHandle<()>, String>"
+      ],
+      "requires": [
+        "seal_core::proto::guest::{GuestClient, GuestServer, ConfigureRequest, ConfigureAnswer, HookRequest, HookAnswer, Why, Hook}",
+        "seal_core::proto::agent::{AgentClient, AgentServer, StatusRequest, StatusResponse, HookRecord, RevokeRequest, RevokeResponse, RefreshRequest, RefreshResponse}",
+        "connect_unix_channel(PathBuf) -> Result<tonic::transport::Channel, Box<dyn std::error::Error + Send + Sync>>",
+        "GuestConfig",
+        "SvidMaterial",
+        "scrub_run_dir(&Path) -> Result<ScrubReport, String>",
+        "rotate_machine_id(&Path, &[u8]) -> Result<String, String>",
+        "stir_entropy_and_seed(&Path, &Path, &[u8]) -> Result<(), String>",
+        "write_svid_bundle(&Path, &SvidMaterial) -> Result<(), String>",
+        "svid_files_present(&Path) -> bool",
+        "pre_capture_files_absent(&Path) -> bool",
+        "signal_registered_pids(&Path) -> u32"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test -p seal-guest --test guest_service",
+        "expect": "test result: ok."
+      },
+      "commit": "feat(guest): implement virtax.init.Guest hooks, seal.guest.v1.Agent RPCs, and binary",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-guest:3",
+      "subsystem": "seal-guest",
+      "title": "Add full end-to-end Rust integration test (`MockHosted` <-> `seal-host` <-> `seal-guest` <-> HTTP upstream)",
+      "plan": "docs/build/plans/2026-12-30-seal-guest.md",
+      "depends_on": [
+        "seal-host:4",
+        "seal-guest:2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": [
+          "crates/seal-guest/tests/e2e_lifecycle.rs"
+        ]
+      },
+      "provides": [],
+      "requires": [
+        "SealAuthority::from_seed_str(&str, &str) -> Result<SealAuthority, CryptoError>",
+        "ProxyRouteConfig",
+        "seal_core::proto::hosted::{HostedClient, HostedServer, WhoIsRequest, Placed, HostedCallRequest, HostedCallStart, HostedChunk}",
+        "seal_core::proto::guest::{GuestClient, GuestServer, ConfigureRequest, ConfigureAnswer, HookRequest, HookAnswer, Why, Hook}",
+        "seal_core::proto::agent::{AgentClient, AgentServer, StatusRequest, StatusResponse, HookRecord, RevokeRequest, RevokeResponse, RefreshRequest, RefreshResponse}",
+        "connect_unix_channel(PathBuf) -> Result<tonic::transport::Channel, Box<dyn std::error::Error + Send + Sync>>",
+        "MockHostedHandle::spawn(PathBuf) -> Result<Self, Box<dyn std::error::Error + Send + Sync>>",
+        "MockHostedHandle::register_machine(&self, &str, Placed)",
+        "MockHostedHandle::register_guest_socket(&self, &str, PathBuf)",
+        "MockHostedHandle::unregister_guest_socket(&self, &str)",
+        "HostConfig",
+        "DataStore::open(PathBuf, String) -> Result<Self, String>",
+        "HostAppState",
+        "WorkerClient::connect(PathBuf) -> Result<Self, String>",
+        "start_host_servers(Arc<HostAppState>, std::net::IpAddr, u16, u16, Option<String>) -> Result<RunningHostServers, String>",
+        "serve_guest_unix(PathBuf, SealGuestService) -> Result<tokio::task::JoinHandle<()>, String>",
+        "SealGuestService::new() -> Self"
+      ],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- env PATH=\"/root/.cargo/bin:/usr/local/bin:/usr/bin:/bin\" CARGO_TARGET_DIR=/tmp/virtax-seal-target cargo test --workspace",
+        "expect": "test result: ok."
+      },
+      "commit": "test(e2e): add full in-process lifecycle test for capture, fork, wake, and Hosted.Call revoke",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:1",
+      "subsystem": "seal-ops",
+      "title": "Scaffold TypeScript npm workspace and deterministic `mock-upstream` server (`127.0.0.1:9500`)",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [],
+      "effort": "low",
+      "model_tier": "fast",
+      "files": {
+        "create": [
+          "package.json",
+          "tsconfig.base.json",
+          "packages/mock-upstream/package.json",
+          "packages/mock-upstream/tsconfig.json",
+          "packages/mock-upstream/src/server.ts",
+          "packages/mock-upstream/src/cli.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/mock-upstream/tests/server.test.ts"
+        ]
+      },
+      "provides": [
+        "startMockUpstream(options: MockUpstreamOptions): Promise<RunningMockUpstream>",
+        "type MockUpstreamOptions",
+        "type RunningMockUpstream"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run test --workspace=@virtax-seal/mock-upstream",
+        "expect": "passed"
+      },
+      "commit": "feat(ops): scaffold TS workspace and deterministic 127.0.0.1:9500 mock-upstream",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:2",
+      "subsystem": "seal-ops",
+      "title": "Implement `seal-host` Admin HTTP client & `seal.guest.v1.Agent` protobuf wire codec",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:1"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [
+          "packages/seal-ctl/package.json",
+          "packages/seal-ctl/tsconfig.json",
+          "packages/seal-ctl/src/admin-client.ts",
+          "packages/seal-ctl/src/agent-codec.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/seal-ctl/tests/clients.test.ts"
+        ]
+      },
+      "provides": [
+        "SealAdminClient",
+        "type AdminHealthResponse",
+        "type AdminStateResponse",
+        "type AuditEvent",
+        "type RevokeAdminResponse",
+        "type GuestStatus",
+        "type GuestHookRecord",
+        "type GuestRefresh",
+        "type GuestRevoke",
+        "encodeStatusRequest(): Uint8Array",
+        "decodeStatusResponse(bytes: Uint8Array): GuestStatus",
+        "encodeRefreshRequest(reason: string): Uint8Array",
+        "decodeRefreshResponse(bytes: Uint8Array): GuestRefresh",
+        "encodeRevokeRequest(reason: string, reAttest: boolean): Uint8Array",
+        "decodeRevokeResponse(bytes: Uint8Array): GuestRevoke"
+      ],
+      "requires": [],
+      "gate": {
+        "run": "npm run test --workspace=@virtax-seal/seal-ctl -- tests/clients.test.ts",
+        "expect": "passed"
+      },
+      "commit": "feat(ctl): add SealAdminClient and zero-dep proto3 Agent wire codec",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:3",
+      "subsystem": "seal-ops",
+      "title": "Implement `seal-ctl` operator CLI (`status`, `lineage`, `guest-status`, `guest-refresh`, `promote`, `revoke`, `audit`, `watch`) tested on `virtax/testing`",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:2"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/seal-ctl/src/commands.ts",
+          "packages/seal-ctl/src/cli.ts",
+          "packages/seal-ctl/src/index.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/seal-ctl/tests/commands.test.ts"
+        ]
+      },
+      "provides": [
+        "runSealCtlCommand(args: readonly string[], deps: SealCtlDeps): Promise<number>",
+        "formatLineageTree(machines: readonly Machine[], points: readonly Point[], state: AdminStateResponse): string"
+      ],
+      "requires": [
+        "SealAdminClient",
+        "type AdminHealthResponse",
+        "type AdminStateResponse",
+        "type AuditEvent",
+        "type RevokeAdminResponse",
+        "encodeStatusRequest(): Uint8Array",
+        "decodeStatusResponse(bytes: Uint8Array): GuestStatus",
+        "encodeRefreshRequest(reason: string): Uint8Array",
+        "decodeRefreshResponse(bytes: Uint8Array): GuestRefresh"
+      ],
+      "gate": {
+        "run": "npm run build --workspace=@virtax-seal/seal-ctl; if ($LASTEXITCODE -eq 0) { npm run test --workspace=@virtax-seal/seal-ctl }",
+        "expect": "passed"
+      },
+      "commit": "feat(ctl): implement seal-ctl CLI commands tested against virtax/testing",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:4",
+      "subsystem": "seal-ops",
+      "title": "Implement `seal-verify` automated 11-invariant money-shot verifier",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:2",
+        "seal-ops:3"
+      ],
+      "effort": "high",
+      "files": {
+        "create": [
+          "packages/seal-verify/package.json",
+          "packages/seal-verify/tsconfig.json",
+          "packages/seal-verify/src/verifier.ts",
+          "packages/seal-verify/src/cli.ts"
+        ],
+        "modify": [],
+        "test": [
+          "packages/seal-verify/tests/verifier.test.ts"
+        ]
+      },
+      "provides": [
+        "runMoneyShotVerification(opts: VerifyOptions): Promise<VerifyReport>",
+        "type VerifyReport",
+        "type VerifyStepResult"
+      ],
+      "requires": [
+        "SealAdminClient",
+        "encodeStatusRequest(): Uint8Array",
+        "decodeStatusResponse(bytes: Uint8Array): GuestStatus",
+        "encodeRefreshRequest(reason: string): Uint8Array",
+        "decodeRefreshResponse(bytes: Uint8Array): GuestRefresh"
+      ],
+      "gate": {
+        "run": "npm run build; if ($LASTEXITCODE -eq 0) { npm run test --workspace=@virtax-seal/seal-verify }",
+        "expect": "passed"
+      },
+      "commit": "feat(verify): implement automated 11-invariant money-shot verifier",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:5",
+      "subsystem": "seal-ops",
+      "title": "Create `FROM scratch` static `x86_64-unknown-linux-musl` Dockerfiles, `cluster.seal.toml.example`, and `bootstrap-secrets.sh`, and verify static OCI builds locally",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-host:4",
+        "seal-guest:2"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [
+          "deploy/Dockerfile.host",
+          "deploy/Dockerfile.guest",
+          "deploy/cluster.seal.toml.example",
+          "deploy/bootstrap-secrets.sh"
+        ],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- bash -lc 'set -e; chmod +x deploy/bootstrap-secrets.sh; bash -n deploy/bootstrap-secrets.sh; python3 -c \"import tomllib; tomllib.load(open(\\\"deploy/cluster.seal.toml.example\\\",\\\"rb\\\"))\"; docker build -f deploy/Dockerfile.host -t virtax-seal-host:dev .; docker build -f deploy/Dockerfile.guest -t virtax-seal-guest:dev .; docker rm -f seal-chk-h seal-chk-g 2>/dev/null || true; docker create --name seal-chk-h virtax-seal-host:dev >/dev/null; docker cp seal-chk-h:/bin/seal-host /tmp/seal-host-static; docker rm seal-chk-h >/dev/null; docker create --name seal-chk-g virtax-seal-guest:dev >/dev/null; docker cp seal-chk-g:/bin/seal-guest /tmp/seal-guest-static; docker rm seal-chk-g >/dev/null; (ldd /tmp/seal-host-static 2>&1 | grep -qiE \"not a dynamic executable|statically linked\"); (ldd /tmp/seal-guest-static 2>&1 | grep -qiE \"not a dynamic executable|statically linked\"); rm -f /tmp/seal-host-static /tmp/seal-guest-static; echo STATIC_OCI_PASS'",
+        "expect": "STATIC_OCI_PASS"
+      },
+      "commit": "feat(deploy): add FROM scratch musl Dockerfiles, cluster.toml example, and secret bootstrap",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:6",
+      "subsystem": "seal-ops",
+      "title": "Author schema-locked `README.md` (`R3-cli-tool v1 + event-overlay`)",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-guest:3",
+        "seal-ops:4",
+        "seal-ops:5"
+      ],
+      "effort": "medium",
+      "files": {
+        "create": [],
+        "modify": [
+          "README.md"
+        ],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "$want = @('# virtax-seal','## Demo','## What it does','## Quickstart','## Built at virtax Holiday Hackathon 2026','## Install','## Usage','## Commands / API reference','## How it works','## How to run it','## What is new','## Roadmap','## License'); $stamp = '<!-- readme-schema: R3-cli-tool v1 + event-overlay -->'; $lines = Get-Content README.md -Encoding UTF8; $inFence = $false; $got = foreach ($l in $lines) { if ($l -match '^\\x60{3}') { $inFence = -not $inFence } elseif (-not $inFence -and $l -cmatch '^#{1,2} ') { $l } }; $ok = ($got.Count -eq $want.Count); if ($ok) { for ($i = 0; $i -lt $want.Count; $i++) { if ($got[$i] -cne $want[$i]) { $ok = $false } } }; if ($ok -and ($lines[0] -ceq $stamp)) { 'PASS' } else { 'FAIL' }",
+        "expect": "PASS"
+      },
+      "commit": "docs: author schema-locked R3 README with hackathon event overlay",
+      "human_gate": false,
+      "allow_empty": false,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:7",
+      "subsystem": "seal-ops",
+      "title": "[HUMAN GATE] Push static `FROM scratch` OCI images to GHCR (`ghcr.io/dotman-bei/virtax-seal-{host,guest}`)",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:5"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "wsl -d Ubuntu-24.04 -- bash -lc 'set -e; rm -rf /tmp/anon-docker-cfg && mkdir -p /tmp/anon-docker-cfg; DOCKER_CONFIG=/tmp/anon-docker-cfg docker manifest inspect ghcr.io/dotman-bei/virtax-seal-host:v0.1.0 >/dev/null; DOCKER_CONFIG=/tmp/anon-docker-cfg docker manifest inspect ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0 >/dev/null; rm -rf /tmp/anon-docker-cfg; echo GHCR_PUBLIC_OK'",
+        "expect": "GHCR_PUBLIC_OK"
+      },
+      "commit": "chore(deploy): verify GHCR static OCI images published",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:8",
+      "subsystem": "seal-ops",
+      "title": "[HUMAN GATE] Provision single-node KVM `virtax v0.1.27` cluster, bootstrap `SecretStore`, deploy `seal-host`/`seal-guest`, and start `mock-upstream`",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:1",
+        "seal-ops:7"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "vx host-service get seal-host; vx guest-service get seal-guest",
+        "expect": "seal-guest"
+      },
+      "commit": "chore(deploy): verify live virtax v0.1.27 cluster and seal services deployed",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:9",
+      "subsystem": "seal-ops",
+      "title": "[HUMAN GATE] Execute `seal-verify run` money shot against live `virtax v0.1.27` cluster",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:4",
+        "seal-ops:8"
+      ],
+      "effort": "high",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "npm run verify --workspace=@virtax-seal/seal-verify",
+        "expect": "ALL 11 INVARIANTS PASSED"
+      },
+      "commit": "chore(verify): confirm live virtax cluster passes all 11 security invariants",
+      "human_gate": true,
+      "gate_profile": "deploy",
+      "allow_empty": true,
+      "status": "pending"
+    },
+    {
+      "id": "seal-ops:10",
+      "subsystem": "seal-ops",
+      "title": "[HUMAN GATE] Flip `Dotman-Bei/virtax-seal` public and finalize submission hand-in",
+      "plan": "docs/build/plans/2026-12-30-seal-ops.md",
+      "depends_on": [
+        "seal-ops:6",
+        "seal-ops:9"
+      ],
+      "effort": "medium",
+      "model_tier": "top",
+      "files": {
+        "create": [],
+        "modify": [],
+        "test": []
+      },
+      "provides": [],
+      "requires": [],
+      "gate": {
+        "run": "gh repo view Dotman-Bei/virtax-seal --json visibility --jq .visibility",
+        "expect": "PUBLIC"
+      },
+      "commit": "chore(submission): confirm public repository and submission readiness",
+      "human_gate": true,
+      "gate_profile": "submission",
+      "allow_empty": true,
+      "status": "pending"
+    }
+  ]
+}

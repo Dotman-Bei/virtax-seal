@@ -276,13 +276,24 @@ message RefreshResponse {
 
 ## 5. Fork-Aware Policy Engine (`seal-core` + `seal-host`)
 
-### 5.1 Policy Inputs
-For every request arriving at `seal-host`, the hypervisor-attested `Placed` record from `Hosted.WhoIs(src_ip)` is combined with persistent `$VIRTAX_DATA` tables:
-- `is_forked = placed.from.is_some()`
-- `is_promoted` is `true` iff `is_forked` AND **either**:
-  1. `$VIRTAX_DATA/promotions.json` contains an entry for `placed.id` whose `from_point == placed.from.unwrap()`, **OR**
-  2. `placed.labels.get("seal.promote") == placed.from.as_deref()` (live `WhoIs` label sync via `vx machine update --label seal.promote=<pnt_id>`!).
-- `quarantined = is_forked && !is_promoted`
+### 5.1 Policy Inputs & First-Seen Fork Latching (`known-machines.json`)
+**Verified `virtax v0.1.27` lifecycle nuance (`cluster/src/apply.rs` + `worker/bin/src/work.rs` + `worker/bin/src/services/hooks.rs`):**
+1. While a forked VM executes `HOOK_AFTER_START_FROM_POINT`, `virtax-worker` holds `Transition { to: Phase::Running }` (`holds = true`), so `Hosted.WhoIs(src_ip)` returns `Placed.from = Some(point_id)`. Once the hook returns and the VM enters `Phase::Running`, Virtax clears `Placed.from = None`.
+2. Conversely, when an **original** (non-forked) VM hibernates and wakes (`HOOK_AFTER_WAKE`), Virtax temporarily sets `Placed.from = Some(hibernation_point_id)` (`Kept::ForTheMachineAlone`) until the wake transition finishes.
+
+To enforce fork quarantine permanently across both transitions without falsely quarantining a waking parent, `seal-host` maintains `$VIRTAX_DATA/known-machines.json` (`Record<machine_id, { machine_id, first_seen_from: string | null, first_seen_at_unix: u64 }>`):
+- **First observation of `placed.id`:** If `placed.id` is not yet in `known-machines.json`, `seal-host` atomically inserts `{ machine_id: placed.id, first_seen_from: placed.from.clone(), first_seen_at_unix: now }`.
+  - A fresh parent boots with `placed.from == None` -> latched as `first_seen_from: null` (later hibernate/wake calls with temporary `placed.from = Some(hib_pnt)` NEVER overwrite `first_seen_from`, so a waking parent is never quarantined!).
+  - A forked clone calls `seal-host` (`GET /v1/entropy`, `POST /v1/svid`) during `HOOK_AFTER_START_FROM_POINT` while `virtax-worker` holds `Phase::Running` -> `placed.from == Some(pnt_id)` -> latched permanently as `first_seen_from: Some(pnt_id)`, surviving both the `Phase::Running` clear and `seal-host` restarts!
+  - Defense-in-depth monotonic hook hint: if `POST /v1/svid` includes `{ "hook_moment": "after-start-from-point" }` on a machine not yet latched as non-forked and `placed.from` already cleared (e.g., after a slow hook), `seal-host` latches `first_seen_from = Some("hook-detected")` (a guest can only tighten into quarantine, never clear an existing `first_seen_from`).
+- **Effective fork state:**
+  - `effective_from = known_machines[placed.id].first_seen_from`
+  - `is_forked = effective_from.is_some()`
+  - `is_promoted` is `true` iff `is_forked` AND **either**:
+    1. `$VIRTAX_DATA/promotions.json` contains an entry for `placed.id` whose `from_point == effective_from.unwrap()`, **OR**
+    2. `placed.labels.get("seal.promote") == effective_from.as_deref()` (live `WhoIs` label sync via `vx machine update --label seal.promote=<pnt_id>`!).
+  - `quarantined = is_forked && !is_promoted`
+- Note: Anti-clone enclave signing (`CloneSigningBlocked`, comparing `owner_machine_id != placed.id`) and parent JWT replay blocking (`TokenBoundToParent`, comparing `jwt.mch != placed.id`) hold unconditionally even without `effective_from`.
 
 ### 5.2 Proxy Route Policy (`config.proxy_routes[]`)
 Each route in `seal-host` config JSON:
@@ -316,6 +327,21 @@ Evaluation order on `ANY /proxy/<route_name>/<rest...>`:
 9. **Response leak guard:** strip any response header matching `route.header_name`, `Authorization`, `Proxy-Authorization`, and redact the raw secret byte sequence if an upstream ever echoes it in a response header.
 10. Append structured audit event (`proxy_allowed` / `proxy_blocked`) to `$VIRTAX_DATA/audit.jsonl`.
 
+### 5.3 Anti-Clone Enclave Signing Policy (`/v1/enclave/keys`, `/v1/sign`)
+- **`POST /v1/enclave/keys`** (`{ "key_name": "payments-signer", "exclusive": true }`):
+  - `WhoIs(src_ip)` -> `403 UnknownMachine` if unknown.
+  - If `quarantined` and `exclusive == true`: **`403 ForkQuarantined`**.
+  - If `key_name` already exists in `enclave-owners.json`:
+    - If `owner_machine_id == placed.id`: return `200 OK` idempotently with `{ key_name, owner_machine_id, public_key_b64, exclusive }`.
+    - If `owner_machine_id != placed.id`: **`403 CloneSigningBlocked`**.
+  - Otherwise persist ownership atomically in `$VIRTAX_DATA/enclave-owners.json` and return `201 Created` with `{ key_name, owner_machine_id, public_key_b64, exclusive }`.
+- **`POST /v1/sign`** (`{ "key_name": "payments-signer", "payload_b64": "..." }`):
+  - `WhoIs(src_ip)` -> `403 UnknownMachine` if unknown.
+  - Lookup `key_name` in `enclave-owners.json` -> `404 KeyNotFound` if missing.
+  - **Anti-clone check:** if `entry.owner_machine_id != placed.id` -> **`403 CloneSigningBlocked`** (response body includes `{ error: "CloneSigningBlocked", key_name, owner_machine_id, caller_machine_id, from_point }`; appends `sign_blocked` audit entry).
+  - If `entry.exclusive && quarantined` -> **`403 ForkQuarantined`**.
+  - Derive signing key in `Zeroizing`, sign decoded payload bytes, drop key, append `sign_allowed` audit entry, return `200 OK` with `{ key_name, public_key_b64, signature_b64, signed_by_machine_id, spiffe_id }`.
+
 ### 5.4 Canonical Error-Code Table (All 14 Codes)
 Every error response from `seal-host` returns `Content-Type: application/json` with `{ "error": "<code>", "message": "<detail>", ...optional context fields }`:
 
@@ -335,21 +361,6 @@ Every error response from `seal-host` returns `Content-Type: application/json` w
 | `404` | `KeyNotFound` | Unknown `key_name` on `/v1/sign` |
 | `502` | `UpstreamError` | Upstream TCP/TLS/timeout failure during proxy forward |
 | `503` | `SecretUnavailable` | Configured `route.secret_env` is unset or empty in `seal-host` environment |
-
-### 5.3 Anti-Clone Enclave Signing Policy (`/v1/enclave/keys`, `/v1/sign`)
-- **`POST /v1/enclave/keys`** (`{ "key_name": "payments-signer", "exclusive": true }`):
-  - `WhoIs(src_ip)` -> `403 UnknownMachine` if unknown.
-  - If `quarantined` and `exclusive == true`: **`403 ForkQuarantined`**.
-  - If `key_name` already exists in `enclave-owners.json`:
-    - If `owner_machine_id == placed.id`: return `200 OK` idempotently with `{ key_name, owner_machine_id, public_key_b64, exclusive }`.
-    - If `owner_machine_id != placed.id`: **`403 CloneSigningBlocked`**.
-  - Otherwise persist ownership atomically in `$VIRTAX_DATA/enclave-owners.json` and return `201 Created` with `{ key_name, owner_machine_id, public_key_b64, exclusive }`.
-- **`POST /v1/sign`** (`{ "key_name": "payments-signer", "payload_b64": "..." }`):
-  - `WhoIs(src_ip)` -> `403 UnknownMachine` if unknown.
-  - Lookup `key_name` in `enclave-owners.json` -> `404 KeyNotFound` if missing.
-  - **Anti-clone check:** if `entry.owner_machine_id != placed.id` -> **`403 CloneSigningBlocked`** (response body includes `{ error: "CloneSigningBlocked", key_name, owner_machine_id, caller_machine_id, from_point }`; appends `sign_blocked` audit entry).
-  - If `entry.exclusive && quarantined` -> **`403 ForkQuarantined`**.
-  - Derive signing key in `Zeroizing`, sign decoded payload bytes, drop key, append `sign_allowed` audit entry, return `200 OK` with `{ key_name, public_key_b64, signature_b64, signed_by_machine_id, spiffe_id }`.
 
 ---
 
@@ -400,7 +411,7 @@ Every error response from `seal-host` returns `Content-Type: application/json` w
   - `GET /v1/health` *(no `WhoIs`)* -> `200 { ok: true, trust_domain, ca_kid, node }`
   - `GET /v1/ca/bundle` *(no `WhoIs`)* -> `200 { trust_domain, ca_kid, ca_cert_pem, ca_public_key_b64 }`
   - `GET /v1/identity` *(`WhoIs`)* -> `200 { machine_id, name, node, labels, tags, from_point, spiffe_id, is_forked, is_promoted, quarantined, token_epoch, allowed_routes }`
-  - `POST /v1/svid` *(`WhoIs`; empty body or `{}`)* -> `200 { spiffe_id, machine_id, from_point, quarantined, token_epoch, expires_at_unix, jti, cert_pem, ca_cert_pem, private_key_pem, jwt }`
+  - `POST /v1/svid` *(`WhoIs`; empty body or `{ hook_moment?: string }`)* -> `200 { spiffe_id, machine_id, from_point, quarantined, token_epoch, expires_at_unix, jti, cert_pem, ca_cert_pem, private_key_pem, jwt }`
   - `POST /v1/verify-jwt` *(`WhoIs` first; body `{ token }`)* -> `200 { valid: true, machine_id, spiffe_id, from_point, quarantined, token_epoch, jti, expires_at_unix }`
   - `GET /v1/entropy` *(`WhoIs`)* -> `200 { entropy_b64, bytes: 64 }`
   - `POST /v1/enclave/keys` *(`WhoIs`; body `{ key_name, exclusive?: true }`)* -> `201` (new) or `200` (existing same owner) `{ key_name, owner_machine_id, public_key_b64, exclusive, created_at_unix }`
@@ -409,7 +420,7 @@ Every error response from `seal-host` returns `Content-Type: application/json` w
   - `ANY /proxy/<route_name>/<path...>` *(`WhoIs`)* -> forwards upstream with host-injected secret & attestation headers, returning upstream status + filtered headers + body.
 - **Admin Listener (`<admin_listen>`, default `127.0.0.1:9400`, constant-time `Authorization: Bearer <SEAL_ADMIN_TOKEN>` required on all `/admin/*` except `/admin/health`):**
   - `GET /admin/health` *(no auth)* -> `200 { ok: true, trust_domain, ca_kid, node, enclave_key_count, promotion_count, revocation_count, audit_count }`
-  - `GET /admin/state` -> `200 { node, trust_domain, ca_kid, enclave_keys, promotions, revocations, routes }` (`routes` omits all secret values, showing `secret_env` name only)
+  - `GET /admin/state` -> `200 { node, trust_domain, ca_kid, known_machines, enclave_keys, promotions, revocations, routes }` (`routes` omits all secret values, showing `secret_env` name only)
   - `GET /admin/audit?since_seq=<u64>&limit=<usize>` *(defaults `since_seq=0`, `limit=100`, max `1000`)* -> `200 { events: AuditEvent[], next_seq: u64 }`. `seq` is **1-based**; returns events with strict `event.seq > since_seq`; `next_seq` is the last returned event's `seq` (or `since_seq` if empty).
   - `POST /admin/promote` (`{ machine_id, from_point, allowed_routes: string[], reason?: string }`; empty `allowed_routes` returns `400 BadRequest`) -> persists `$VIRTAX_DATA/promotions.json`, emits `promoted` audit event, returns `200` with the saved `PromotionRecord`.
   - `POST /admin/revoke` (`{ machine_id, reason?: "operator_revoke", re_attest?: true }`):
@@ -420,6 +431,7 @@ Every error response from `seal-host` returns `Content-Type: application/json` w
 
 ### 6.3 `$VIRTAX_DATA` Atomic Persistence & File Schemas
 All mutable JSON files write to `<name>.tmp.<pid>.<seq>`, `sync_all()`, and atomically `rename()` into place:
+- `known-machines.json`: `Record<machine_id, { machine_id, first_seen_from: string | null, first_seen_at_unix: u64 }>` (latches fork lineage on first observation during `HOOK_AFTER_START_FROM_POINT` and protects waking original VMs from false quarantine)
 - `enclave-owners.json`: `Record<key_name, { key_name, owner_machine_id, public_key_b64, exclusive, created_at_unix }>`
 - `promotions.json`: `Record<machine_id, { machine_id, from_point, allowed_routes, promoted_at_unix, reason }>`
 - `revocations.json`: `Record<machine_id, u64>` (monotonic `token_epoch`, default `0` if absent)
@@ -468,7 +480,7 @@ All mutable JSON files write to `<name>.tmp.<pid>.<seq>`, `sync_all()`, and atom
    - **Step A (Zero-secret `Point` proof):** Before writing anything, evaluates the live boolean `pre_capture_files_absent = !svid_key.exists() && !svid_jwt.exists()` and records that computed value in `HookRecord.pre_capture_files_absent` — proving whether the frozen `Point` held zero credential files in tmpfs.
    - **Step B (Fresh host entropy stir + userspace seed):** Fetches 64 random bytes from `GET <seal_host_url>/v1/entropy` (falling back to local `OsRng` only if host HTTP fails so the hook never stalls). Writes those bytes to `urandom_path` (`/dev/urandom`, best-effort non-fatal) to **stir the pool** (note honestly: Virtax `v0.1.27` already reseeds the guest kernel CRNG on fork; plain writes to `/dev/urandom` stir pool state without claiming to bump kernel entropy credit counters) AND writes them atomically to `<run_dir>/entropy.seed` (`0600`) for userspace PRNGs (OpenSSL/Node/app RNGs). Increments `entropy_reseeded_count`.
    - **Step C (Atomic `/etc/machine-id` rotation):** Generates a fresh 32-lowercase-hex-character ID + `\n` derived from the fresh entropy bytes, writes atomically to `<machine_id_path>.seal-tmp` (`0444`) and renames onto `machine_id_path` (`/etc/machine-id`), fixing Virtax's documented duplicate `machine-id` fork hazard.
-   - **Step D (Fork-attributed SVID rotation):** Calls `POST <seal_host_url>/v1/svid` to obtain the clone's distinct fork-tagged SVID (`spiffe://<trust_domain>/mch/<clone_id>/from/<pnt_id>`) and JWT, writes atomically to `run_dir`, and sends `SIGHUP` to registered PIDs.
+   - **Step D (Fork-attributed SVID rotation):** Calls `POST <seal_host_url>/v1/svid` with body `{"hook_moment":"after-start-from-point"}` to obtain the clone's distinct fork-tagged SVID (`spiffe://<trust_domain>/mch/<clone_id>/from/<pnt_id>`) and JWT, writes atomically to `run_dir`, and sends `SIGHUP` to registered PIDs.
 5. **`Hook(HOOK_AFTER_WAKE)`:**
    - Calls `POST <seal_host_url>/v1/svid` with `http_timeout_ms`, atomically refreshes `svid.crt`, `svid.key`, `svid.jwt`, `identity.json`, signals registered PIDs, and records wake latency in `hook_history`.
 6. **`Agent/Revoke`, `Agent/Refresh`, `Agent/Status`:**
