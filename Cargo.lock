@@ -1381,7 +1381,25 @@ dependencies = [
 name = "seal-guest"
 version = "0.1.0"
 dependencies = [
+ "axum",
+ "base64 0.22.1",
+ "ed25519-dalek",
+ "hex",
+ "libc",
+ "prost",
+ "rand 0.8.8",
+ "reqwest",
  "seal-core",
+ "seal-host",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tokio",
+ "tokio-stream",
+ "tonic",
+ "tracing",
+ "tracing-subscriber",
 ]
 
 [[package]]

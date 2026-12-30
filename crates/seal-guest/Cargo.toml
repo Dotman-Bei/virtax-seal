@@ -5,4 +5,24 @@ edition.workspace = true
 license.workspace = true
 
 [dependencies]
+base64.workspace = true
+hex.workspace = true
+libc.workspace = true
+prost.workspace = true
+rand.workspace = true
+reqwest.workspace = true
 seal-core = { path = "../seal-core" }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tokio.workspace = true
+tokio-stream.workspace = true
+tonic.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[dev-dependencies]
+axum = "0.7.9"
+ed25519-dalek.workspace = true
+seal-host = { path = "../seal-host" }
+tempfile.workspace = true
