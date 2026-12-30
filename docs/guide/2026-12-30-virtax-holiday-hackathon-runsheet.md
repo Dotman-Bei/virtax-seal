@@ -57,6 +57,9 @@ Open a **fresh Antigravity session** with **Gemini Neon (High)** (`tier: top · 
 
 ## Open Blockers / Watch Items
 
-- **Linux / KVM runtime check (not a blocker for Step `0a`, critical for Step `0`/`1`/`2`):** Host OS is Windows with WSL2 `Ubuntu-24.04` (kernel `5.10.16`). Confirm during Step `0a` whether `virtax` requires bare-metal Linux / `/dev/kvm`, runs in WSL2 with nested virtualization, or offers a cloud/remote setup / API — and check whether the user has a Linux VPS/server available for running live `virtax` microVMs for the demo.
+- **Compute & KVM layout (probed 2026-12-30):**
+  - **Local WSL2 (`Ubuntu-24.04`):** **`/dev/kvm` + `vmx` AVAILABLE**, `8` vCPU, `7.4Gi` free RAM, `196G` free disk, `root` — strongest candidate for running live `virtax` microVMs **if** `virtax` supports kernel `5.10.16.3` (verify minimum kernel / `io_uring` / eBPF requirements in Step `0a`).
+  - **Remote SSH `heisbei` (AWS EC2):** `Ubuntu 26.04.1 LTS`, `2` vCPU, `4.2Gi` free RAM, `22G` free disk, `node v22.22.1`, `python3 3.14.4`, `docker` — **NO `/dev/kvm`**, **NO `vmx`/`svm`**. Great for deploying a public web UI/control plane/API server; **cannot** host KVM microVMs.
+  - Step `0a` must also check whether `virtax` provides any hosted sandbox/credits or non-KVM dev mode.
 - **No external Web3 CLIs (`forge`/`cast`/`sui`)** on host — expected N/A unless hackathon rules reveal a crypto/chain integration.
 - **Calendar squeeze (~81 hrs):** Do not let Step `0a` or `0` drag past today (`2026-12-30`). Aim to finish `0a + 0 + 1 (+ 1.5)` by early `2026-12-31`, build through `2027-01-01`, and reserve `2027-01-02` for polish, `demo-studio`, and `gate-concierge` submission well before `23:59 CET`.
