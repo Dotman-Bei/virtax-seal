@@ -1,0 +1,301 @@
+name: Live Virtax v0.1.27 Verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  live-verify:
+    name: Stock virtax v0.1.27 + 11-Invariant seal-verify
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    env:
+      VIRTAX_VERSION: "0.1.27"
+      SEAL_ADMIN_URL: "http://127.0.0.1:9400"
+      SEAL_VERIFY_IMAGE: "docker.io/alpine/curl:8.11.1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install & build TypeScript packages
+        run: |
+          npm ci
+          npm run build
+
+      - name: Verify S9 host KVM & kernel requirements
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          {
+            echo "=== HOST KERNEL & HARDWARE ==="
+            uname -a
+            nproc
+            free -h
+            df -h /
+            ls -l /dev/kvm
+            echo "=== CONFIG_MAPPING_DIRTY_HELPERS ==="
+            grep -E 'CONFIG_MAPPING_DIRTY_HELPERS' "/boot/config-$(uname -r)" || zgrep -E 'CONFIG_MAPPING_DIRTY_HELPERS' /proc/config.gz || echo "config check unavailable"
+            echo "=== INITIAL RP_FILTER ==="
+            sysctl net.ipv4.conf.all.rp_filter net.ipv4.ip_forward
+          } | tee out/host-check.txt
+          test -e /dev/kvm
+
+      - name: Install stock virtax v0.1.27 single-node cluster (Gate 4 & Gate 5a)
+        run: |
+          set -euo pipefail
+          version="$VIRTAX_VERSION"
+          base="https://storage.googleapis.com/virtax-releases"
+
+          route="$(ip -4 route get 1.1.1.1 | head -1)"
+          card="$(sed -E 's/.* dev ([^ ]+).*/\1/' <<<"$route")"
+          addr="$(sed -E 's/.* src ([^ ]+).*/\1/' <<<"$route")"
+          echo "Detected NIC=$card IP=$addr"
+
+          # Enable loopback SSH to self for virtax-install (one-server pattern)
+          install -d -m 700 "$HOME/.ssh"
+          [ -f "$HOME/.ssh/id_ed25519" ] || ssh-keygen -q -t ed25519 -N '' -f "$HOME/.ssh/id_ed25519"
+          cat "$HOME/.ssh/id_ed25519.pub" >> "$HOME/.ssh/authorized_keys"
+          chmod 600 "$HOME/.ssh/authorized_keys"
+          chmod go-w "$HOME"
+          sudo systemctl start ssh
+          ssh-keyscan -H "$addr" 2>/dev/null >> "$HOME/.ssh/known_hosts"
+          ssh -o BatchMode=yes "$USER@$addr" sudo -n true
+
+          # Required sysctl & Docker FORWARD rules for Virtax 10.64.0.0/10
+          sudo sysctl -qw net.ipv4.ip_forward=1
+          sudo sysctl -qw net.ipv4.conf.all.rp_filter=2
+          sudo sysctl -qw net.ipv4.conf.default.rp_filter=2
+          sudo iptables -I FORWARD -s 10.64.0.0/10 -j ACCEPT
+          sudo iptables -I FORWARD -d 10.64.0.0/10 -j ACCEPT
+          if sudo iptables -L DOCKER-USER >/dev/null 2>&1; then
+            sudo iptables -I DOCKER-USER -s 10.64.0.0/10 -j ACCEPT
+            sudo iptables -I DOCKER-USER -d 10.64.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+          fi
+
+          # Keep cluster state outside git workspace
+          mkdir -p "$HOME/virtax-cluster"
+          cd "$HOME/virtax-cluster"
+
+          for f in SHA256SUMS virtax-install-linux-x86_64; do
+            curl -fsSLO --retry 3 "$base/releases/$version/$f"
+          done
+          grep ' virtax-install-linux-x86_64$' SHA256SUMS | sha256sum -c
+          chmod +x virtax-install-linux-x86_64
+
+          rm -f cluster.toml
+          ./virtax-install-linux-x86_64 init --example single-node
+          sed -i -E \
+            -e "s/^version = .*/version = \"$version\"/" \
+            -e "s/^ssh = .*/ssh = \"$USER@$addr\"/" \
+            -e "s/^outside = .*/outside = \"$card\"/" \
+            -e "/^#/! s/192\.0\.2\.10/$addr/g" cluster.toml
+          ./virtax-install-linux-x86_64 up cluster.toml --dry-run
+          ./virtax-install-linux-x86_64 up cluster.toml
+
+          curl -fsSL "$base/install-vx.sh" | VIRTAX_VERSION="$version" sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+          key="$(cat .virtax-state/api-key)"
+          echo "::add-mask::$key"
+          {
+            echo "VIRTAX_API=$addr"
+            echo "VIRTAX_API_KEY=$key"
+          } >> "$GITHUB_ENV"
+
+          VIRTAX_API="$addr" VIRTAX_API_KEY="$key" "$HOME/.local/bin/vx" node list | tee -a "$GITHUB_WORKSPACE/out/host-check.txt"
+
+      - name: Bootstrap SecretStore, deploy seal-host & seal-guest, start mock-upstream (Gate 5b)
+        run: |
+          set -euo pipefail
+
+          # Generate ephemeral random secrets for this run only (never printed)
+          SEAL_CA_SEED="$(openssl rand -hex 32)"
+          SEAL_ADMIN_TOKEN="$(openssl rand -hex 24)"
+          UPSTREAM_PROD_API_KEY="prod-$(openssl rand -hex 24)"
+          UPSTREAM_SANDBOX_API_KEY="sandbox-$(openssl rand -hex 24)"
+
+          echo "::add-mask::$SEAL_CA_SEED"
+          echo "::add-mask::$SEAL_ADMIN_TOKEN"
+          echo "::add-mask::$UPSTREAM_PROD_API_KEY"
+          echo "::add-mask::$UPSTREAM_SANDBOX_API_KEY"
+
+          export SEAL_CA_SEED SEAL_ADMIN_TOKEN UPSTREAM_PROD_API_KEY UPSTREAM_SANDBOX_API_KEY
+          {
+            echo "SEAL_ADMIN_TOKEN=$SEAL_ADMIN_TOKEN"
+            echo "UPSTREAM_PROD_API_KEY=$UPSTREAM_PROD_API_KEY"
+            echo "UPSTREAM_SANDBOX_API_KEY=$UPSTREAM_SANDBOX_API_KEY"
+          } >> "$GITHUB_ENV"
+
+          # Populate Virtax SecretStore via repo script
+          bash deploy/bootstrap-secrets.sh | tee /tmp/bootstrap-secrets.out
+          STORE_ID="$(grep -oE 'sto_[A-Za-z0-9]+' /tmp/bootstrap-secrets.out | head -n1)"
+          test -n "$STORE_ID"
+          echo "Resolved SecretStore ID: $STORE_ID"
+
+          # Attach public ghcr.io/dotman-bei/virtax-seal-{host,guest}:v0.1.0 services & apply
+          cd "$HOME/virtax-cluster"
+          echo "" >> cluster.toml
+          sed "s/<STORE_ID>/$STORE_ID/g" "$GITHUB_WORKSPACE/deploy/cluster.seal.toml.example" >> cluster.toml
+          ./virtax-install-linux-x86_64 up cluster.toml --dry-run
+          ./virtax-install-linux-x86_64 up cluster.toml
+
+          {
+            echo "=== REGISTERED VIRTAX SERVICES ==="
+            vx host-service get seal-host
+            vx guest-service get seal-guest
+          } | tee -a "$GITHUB_WORKSPACE/out/host-check.txt"
+
+          # Wait for seal-host admin API on 127.0.0.1:9400
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9400/admin/health >/tmp/seal-admin-health.json 2>/dev/null; then
+              echo "seal-host admin health OK:"
+              cat /tmp/seal-admin-health.json
+              echo ""
+              break
+            fi
+            sleep 1
+            if [ "$i" -eq 30 ]; then
+              echo "ERROR: seal-host admin API did not come up on 127.0.0.1:9400" >&2
+              exit 1
+            fi
+          done
+
+          # Start @virtax-seal/mock-upstream on host loopback 127.0.0.1:9500
+          cd "$GITHUB_WORKSPACE"
+          nohup node packages/mock-upstream/dist/cli.js >/tmp/mock-upstream.log 2>&1 &
+          echo $! > /tmp/mock-upstream.pid
+          for i in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:9500/health >/dev/null 2>&1; then
+              echo "mock-upstream health OK on 127.0.0.1:9500"
+              break
+            fi
+            sleep 1
+            if [ "$i" -eq 20 ]; then
+              echo "ERROR: mock-upstream did not start on 127.0.0.1:9500" >&2
+              cat /tmp/mock-upstream.log >&2 || true
+              exit 1
+            fi
+          done
+
+      - name: Run 11-invariant seal-verify & capture seal-ctl proof bundle (Gate 6)
+        run: |
+          set -euo pipefail
+          mkdir -p out
+
+          # Run full 11-invariant verification keeping VMs briefly so seal-ctl captures live lineage & guest-status
+          npm run verify --workspace=@virtax-seal/seal-verify -- --keep 2>&1 | tee out/live-verify.log
+          grep -q "ALL 11 INVARIANTS PASSED" out/live-verify.log
+
+          # Capture clean redacted seal-ctl operator outputs
+          node packages/seal-ctl/dist/cli.js status --json > out/status.json
+          node packages/seal-ctl/dist/cli.js lineage > out/lineage.txt
+          node packages/seal-ctl/dist/cli.js lineage --json > /tmp/lineage.json
+          node packages/seal-ctl/dist/cli.js audit --limit 200 --json > out/audit.json
+
+          echo "=== SEAL-CTL LINEAGE ==="
+          cat out/lineage.txt
+
+          # Capture guest-status for all kept live machines (parent + clone)
+          node -e '
+            const fs = require("node:fs");
+            const { execFileSync } = require("node:child_process");
+            const lineage = JSON.parse(fs.readFileSync("/tmp/lineage.json", "utf8"));
+            const statuses = {};
+            for (const m of lineage.machines || []) {
+              try {
+                const raw = execFileSync(
+                  process.execPath,
+                  ["packages/seal-ctl/dist/cli.js", "guest-status", m.id, "--json"],
+                  { encoding: "utf8" }
+                );
+                statuses[m.id] = { name: m.name, phase: m.phase, status: JSON.parse(raw) };
+              } catch (err) {
+                statuses[m.id] = { name: m.name, phase: m.phase, error: String(err.message || err) };
+              }
+            }
+            fs.writeFileSync("out/guest-status.json", JSON.stringify(statuses, null, 2) + "\n");
+          '
+
+          # Build structured live-verify.json proof summary
+          node -e '
+            const fs = require("node:fs");
+            const os = require("node:os");
+            const log = fs.readFileSync("out/live-verify.log", "utf8");
+            const steps = [];
+            for (const line of log.split(/\r?\n/)) {
+              const m = line.match(/^\[(PASS|FAIL)\] Step (\d+): (.+?) \((\d+)ms\) — (.*)$/);
+              if (m) {
+                steps.push({
+                  step: Number(m[2]),
+                  name: m[3],
+                  passed: m[1] === "PASS",
+                  durationMs: Number(m[4]),
+                  detail: m[5],
+                });
+              }
+            }
+            const statusObj = JSON.parse(fs.readFileSync("out/status.json", "utf8"));
+            const summary = {
+              verified_at_utc: new Date().toISOString(),
+              virtax_version: process.env.VIRTAX_VERSION,
+              kernel: os.release(),
+              runner: "github-actions-ubuntu-26.04",
+              run_id: process.env.GITHUB_RUN_ID || null,
+              commit_sha: process.env.GITHUB_SHA || null,
+              images: {
+                host: "ghcr.io/dotman-bei/virtax-seal-host:v0.1.0",
+                guest: "ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0",
+                verify_guest: process.env.SEAL_VERIFY_IMAGE,
+              },
+              passed_count: steps.filter((s) => s.passed).length,
+              total_count: steps.length,
+              all_passed: steps.length === 11 && steps.every((s) => s.passed) && log.includes("ALL 11 INVARIANTS PASSED"),
+              seal_host_health: statusObj.health,
+              steps,
+            };
+            fs.writeFileSync("out/live-verify.json", JSON.stringify(summary, null, 2) + "\n");
+            if (!summary.all_passed) {
+              console.error("live-verify.json assertion failed:", JSON.stringify(summary, null, 2));
+              process.exit(1);
+            }
+          '
+
+      - name: Diagnostics on failure (redacted)
+        if: failure()
+        run: |
+          set +e
+          redact() {
+            sed \
+              -e "s|${SEAL_ADMIN_TOKEN:-__NONE__}|[REDACTED]|g" \
+              -e "s|${UPSTREAM_PROD_API_KEY:-__NONE__}|[REDACTED]|g" \
+              -e "s|${UPSTREAM_SANDBOX_API_KEY:-__NONE__}|[REDACTED]|g" \
+              -e "s|${VIRTAX_API_KEY:-__NONE__}|[REDACTED]|g"
+          }
+          echo "=== journalctl -u virtax-* ==="
+          sudo journalctl --no-pager -n 200 -u 'virtax-*' 2>&1 | redact | cut -c1-400 || true
+          echo "=== seal-host service logs ==="
+          sudo journalctl --no-pager -n 120 -t seal-host 2>&1 | redact | cut -c1-400 || true
+          echo "=== mock-upstream.log ==="
+          (cat /tmp/mock-upstream.log 2>/dev/null || true) | redact
+          echo "=== dmesg tail ==="
+          sudo dmesg | tail -40 || true
+
+      - name: Upload live verification proof bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-verify-proof
+          path: out/
+          if-no-files-found: ignore

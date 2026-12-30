@@ -6,6 +6,7 @@
 name = "seal-host"
 at = "169.254.169.254"
 image = "ghcr.io/dotman-bei/virtax-seal-host:v0.1.0"
+command = ["/bin/seal-host"]
 
 [cluster.host_services.config]
 trust_domain = "virtax.local"
@@ -42,5 +43,6 @@ UPSTREAM_SANDBOX_API_KEY = { store = "<STORE_ID>", name = "upstream-sandbox-api-
 [[cluster.guest_services]]
 name = "seal-guest"
 image = "ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0"
+command = ["/bin/seal-guest"]
 hooks = ["before-capture", "after-start-from-point", "after-wake"]
 keeps = "/run/virtax-seal"

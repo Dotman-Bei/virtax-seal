@@ -16,10 +16,10 @@ done
 STORE_ID="$(vx secret store create --name "$STORE_NAME" --json | node -e 'const d=JSON.parse(require("fs").readFileSync(0,"utf8")); console.log(d.id);')"
 echo "Created SecretStore: $STORE_ID ($STORE_NAME)"
 
-vx secret set "$STORE_ID" ca-seed "$SEAL_CA_SEED"
-vx secret set "$STORE_ID" admin-token "$SEAL_ADMIN_TOKEN"
-vx secret set "$STORE_ID" upstream-prod-api-key "$UPSTREAM_PROD_API_KEY"
-vx secret set "$STORE_ID" upstream-sandbox-api-key "$UPSTREAM_SANDBOX_API_KEY"
+printf '%s' "$SEAL_CA_SEED" | vx secret set "$STORE_ID/ca-seed" >/dev/null
+printf '%s' "$SEAL_ADMIN_TOKEN" | vx secret set "$STORE_ID/admin-token" >/dev/null
+printf '%s' "$UPSTREAM_PROD_API_KEY" | vx secret set "$STORE_ID/upstream-prod-api-key" >/dev/null
+printf '%s' "$UPSTREAM_SANDBOX_API_KEY" | vx secret set "$STORE_ID/upstream-sandbox-api-key" >/dev/null
 
 echo "Secrets populated in $STORE_ID (ca-seed, admin-token, upstream-prod-api-key, upstream-sandbox-api-key)."
 echo "Substitute $STORE_ID into deploy/cluster.seal.toml.example before running 'virtax-install up cluster.toml'."
