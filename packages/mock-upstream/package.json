@@ -1,0 +1,12 @@
+{
+  "name": "@virtax-seal/mock-upstream",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsx src/cli.ts",
+    "test": "vitest run"
+  }
+}

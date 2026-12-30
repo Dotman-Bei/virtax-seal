@@ -1,0 +1,21 @@
+{
+  "name": "virtax-seal",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/mock-upstream packages/seal-ctl packages/seal-verify",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "typecheck": "tsc -b packages/mock-upstream packages/seal-ctl packages/seal-verify"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "virtax": "0.1.27",
+    "vitest": "^3.1.1"
+  }
+}
