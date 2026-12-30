@@ -1,0 +1,25 @@
+{
+  "name": "@virtax-seal/seal-ctl",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "bin": {
+    "seal-ctl": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -b",
+    "start": "tsx src/cli.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "virtax": "0.1.27"
+  }
+}
