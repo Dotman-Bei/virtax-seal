@@ -20,11 +20,11 @@
   - Implication: **Prioritize hard, real, deep `virtax` engineering over flashy slides.** A real working system exploiting `virtax`-native internals beats a slick wrapper every time.
   - Mandatory README sections: **what it does**, **how to run it (on virtax)**, **what is new** (built during Dec 21 – Jan 2).
   - Video cap: **≤ 3 minutes** (screen recording showing it actually run).
-- **Mandatory Pre-Submission Gates (for Step `3` / user right away):**
-  1. Register team at `https://virtax.dev/hackathon/#register`
-  2. Join `#virtax-hackathon` on boxd Discord (`https://discord.gg/ka46ermEUB`)
-  3. Star `boxd-sh/virtax` on GitHub
-  4. Flip repo public + submit via `https://virtax.dev/hackathon/submit/` (no login, no CAPTCHA)
+- **Mandatory Pre-Submission Gates:**
+  1. [x] Register team at `https://virtax.dev/hackathon/#register` *(user confirmed 2026-12-30)*
+  2. [x] Join `#virtax-hackathon` on boxd Discord (`https://discord.gg/ka46ermEUB`) *(user confirmed 2026-12-30)*
+  3. [x] Star `boxd-sh/virtax` on GitHub *(user confirmed 2026-12-30)*
+  4. [ ] Flip repo public + submit via `https://virtax.dev/hackathon/submit/` (no login, no CAPTCHA — Step `3` closing)
 - **Pipeline Strategy (Steps to Run):** **`0a (DONE) → 0 → 1 → 1.5 (only if UI genuinely adds value) → 2 → 2.5 → 3`**.
   - Note: Because judges explicitly discount presentation over engineering, Step `1.5` (`/frontend-taste`) should run **only if** the winning brief's spec includes a `## Frontend contract` (a clean operational dashboard/console or visualizer is useful, not mandatory fluff).
 - **Track / Angle Shortlist (≤3 — verified from `tracks.md` + `prior-art.md`):**
