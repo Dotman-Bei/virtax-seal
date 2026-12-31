@@ -132,8 +132,8 @@ Export: 1080p h264, `exports/demo-final.mp4`. Mechanics: `references/demo-stack.
 | Tags | virtax, microvm, spiffe, workload-identity, kvm, rust, zero-trust, hackathon |
 | Disclosures | Visuals render real captured proof artifacts from GitHub Actions live KVM run 52867707692 on stock virtax v0.1.27 (zero fabricated metrics); synthetic voice: Kokoro (kokoro-onnx full, af_heart); sped-up footage: none; music: none |
 | Visibility | unlisted |
-| URL | TBD |
-| Verified logged-out | TBD |
+| URL | https://youtu.be/tJSc_BLrGwQ |
+| Verified logged-out | 2026-12-31 |
 | Resolves | submission-draft demo video URL |
 
 ## 8 — Status ledger
@@ -149,3 +149,5 @@ Export: 1080p h264, `exports/demo-final.mp4`. Mechanics: `references/demo-stack.
 | 2026-12-31 | assembled | demo-studio |
 | 2026-12-31 | finished (I=-14.7 LUFS) | demo-studio |
 | 2026-12-31 | QC passed [residuals: minor missing space in S1 card heading "&Placed.from"] | demo-studio |
+| 2026-12-31 | watched | user |
+| 2026-12-31 | uploaded (https://youtu.be/tJSc_BLrGwQ) | user |

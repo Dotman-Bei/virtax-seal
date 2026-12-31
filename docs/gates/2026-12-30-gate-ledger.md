@@ -3,8 +3,8 @@
 - **Project / Canonical Repo:** `Dotman-Bei/virtax-seal` *(private; flip public in Step `3b` / Gate 8)*
 - **Event:** virtax Holiday Hackathon (`https://virtax.dev/hackathon/` · Submit: `https://virtax.dev/hackathon/submit/`)
 - **Hard Deadline:** `2027-01-02 23:59 CET` (`2027-01-02T22:59:00Z`)
-- **Active Pass:** **Step `3a` (`MODE: preflight-and-deploy`)** — scope strictly limited to Gates **1–6** (`S7`, `seal-ops:7`, `S8`, `S9`, `seal-ops:8`, `seal-ops:9`). Gates **7–10** (`seal-ops:10` / submission) are **HELD** until after Step `2.5` (`/demo-studio`) produces the `<= 3 min` demo video URL.
-- **Last Updated:** 2026-12-30 (session `3c982b21-32d5-4693-854a-8f301c7fd3f7`, model: Gemini Neon, High effort)
+- **Active Pass:** **Step `3a` (`MODE: preflight-and-deploy`) + Step `2.5` (`demo-studio` upload)** — Gates **1–6** and Step `2.5` demo video (`https://youtu.be/tJSc_BLrGwQ`, `2:40` unlisted) are **DONE**; Gates **7–10** (`seal-ops:10` / public repo flip / `/hackathon/submit/`) are now unblocked for Step `3b` (`/gate-concierge` closing pass).
+- **Last Updated:** 2026-12-31 (session `29dda191-dc41-4b2d-aa8a-4a08bce8c495`, model: Gemini Carbon, High effort)
 
 > **Unbreakable Safety Floor:** Zero execution without explicit per-gate user consent (`"run gate N"` / `"run gates N–M"`). Zero plaintext secrets in git, logs, screenshots, or this ledger — secrets live only in git-ignored `.env`, OS keyring, or Virtax `SecretStore` and are referenced by env-var name only.
 
@@ -144,3 +144,8 @@ gcloud compute ssh virtax-seal-node --zone=us-central1-a -- '
     11. Live `Hosted.Call` push revocation + epoch fencing (`65ms`) — `guest_pushed=true`, `epoch=1`, scrubbed 4 files / `1804B`, `old_jwt=403 (TokenRevoked)`, `new_jwt=200` within the exact same Unix second (`1798675865`)
   - Clean redacted proof bundle archived in `docs/gates/live-verify-proof/` (`live-verify.json`, `live-verify.log`, `lineage.txt`, `audit.json`, `guest-status.json`, `status.json`, `host-check.txt`) for Step `2.5` (`/demo-studio`) and judges. Zero secrets present.
   - **Step `3a` COMPLETE (Gates 1–6 all `done`).** Gates **7–10** (`seal-ops:10` / public repo flip / `/hackathon/submit/`) remain **HELD** until after Step `2.5` (`/demo-studio`) produces the `<= 3 min` demo video URL.
+- **Step `2.5` Demo Video (`demo-studio` Stage 8) — `done` (2026-12-31, session `29dda191`):**
+  - Rendered `demo/exports/demo-final.mp4` (`1920×1080 @ 30 fps` H.264, `48 kHz` AAC, `I = -14.7 LUFS`, true peak `-0.3 dBFS`, `160.37 s` / `2:40`, `8.30 MB`) from verified Run `52867707692` proof artifacts (`8/8` headless Playwright scenes on `take 1`, `0` page errors, `0` on-screen secrets across all 32 inspected QC frames).
+  - User completed Stage 7 Watch Gate and granted separate upload consent. Signed-in YouTube Studio identity (`Emmanuel Bamigboye`) verified via `browser` subagent; after Chrome DevTools MCP file-picker root boundary blocked programmatic file attach, handed off cleanly for user upload with full §7 disclosures (synthetic voice `Kokoro kokoro-onnx full, af_heart`; real captured proof artifacts from Run `52867707692`; music off).
+  - **Unlisted YouTube URL:** `https://youtu.be/tJSc_BLrGwQ` — verified **logged-out** (cookie-free HTTP + YouTube oEmbed): `OEMBED_STATUS: 200`, `WATCH_STATUS: 200`, `PLAYABILITY: OK`, `LENGTH_SECONDS: 160` (`2:40`, safely under `3:00` hard cap), `IS_UNLISTED: true`.
+  - Resolved `TBD-post-build:demo-video-url` in `docs/gates/submission-draft.md` and confirmed `0` `storage-state*.json` or temporary wallet profiles remain in workspace. Gates **7–10** are now ready for Step `3b` (`/gate-concierge` closing pass).

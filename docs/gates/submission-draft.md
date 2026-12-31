@@ -16,7 +16,7 @@
 | 3 | Star `boxd-sh/virtax` on GitHub | **ALREADY DONE** | User confirmed 2026-12-30 |
 | 4 | Push public `FROM scratch` OCI images to GHCR (`seal-ops:7`) | Pending (human gate) | `TBD-post-build:ghcr-image-digests` |
 | 5 | Run live `seal-verify` on stock `virtax v0.1.27` cluster (`seal-ops:8`–`9`) | Pending (human gate) | `TBD-post-build:live-verify-log` |
-| 6 | Record & upload live demo video (`<= 3 minutes` hard cap) | Pending (Step `2.5`) | `TBD-post-build:demo-video-url` |
+| 6 | Record & upload live demo video (`<= 3 minutes` hard cap) | **DONE (Step `2.5`)** | `https://youtu.be/tJSc_BLrGwQ` (`2:40` / `160 s`, unlisted, verified logged-out 2026-12-31) |
 | 7 | Flip `Dotman-Bei/virtax-seal` from private to **public** (`seal-ops:10`) | Pending (Step `3`) | `TBD-post-build:public-repo-url` |
 | 8 | Submit form at `https://virtax.dev/hackathon/submit/` | Pending (Step `3`) | Confirmation receipt |
 
@@ -34,7 +34,7 @@
 `https://github.com/Dotman-Bei/virtax-seal` *(currently private; confirm public via `seal-ops:10`: `TBD-post-build:public-repo-url`)*
 
 ### 4. `Video` (`#hs-video`, max 400 chars, required — **`<= 3 minutes`** showing it run)
-`TBD-post-build:demo-video-url`
+`https://youtu.be/tJSc_BLrGwQ`
 
 ### 5. `Demo optional` (`#hs-demo`, max 400 chars, optional)
 *(Omit — pure systems/CLI host+guest service entry; `README.md` + `seal-verify` reproduce the live demo on any stock `virtax v0.1.27` cluster.)*
