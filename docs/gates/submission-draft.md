@@ -18,7 +18,7 @@
 | 5 | Run live `seal-verify` on stock `virtax v0.1.27` cluster (`seal-ops:8`–`9`) | **DONE (Gates 4–6)** | [GitHub Actions Run `52867707692`](https://github.com/Dotman-Bei/virtax-seal/actions/runs/52867707692) (`ALL 11 INVARIANTS PASSED` in `7.85 s`) · proof archived in `docs/gates/live-verify-proof/` |
 | 6 | Record & upload live demo video (`<= 3 minutes` hard cap) | **DONE (Step `2.5`)** | `https://youtu.be/tJSc_BLrGwQ` (`2:40` / `160 s`, unlisted, verified logged-out 2026-12-31) |
 | 7 | Flip `Dotman-Bei/virtax-seal` from private to **public** (`seal-ops:10`) | **DONE (Gate 8)** | `https://github.com/Dotman-Bei/virtax-seal` (`PUBLIC`, anonymous HTTP `200`, API `private: false`) |
-| 8 | Submit form at `https://virtax.dev/hackathon/submit/` | Pending (Step `3`) | Confirmation receipt |
+| 8 | Submit form at `https://virtax.dev/hackathon/submit/` | **DONE (Gate 10)** | `POST /api/hackathon-submit` → `200 OK` (`{"ok":true,"team":"Heisbei","versions":1}`, `x-nf-request-id: 01MB6EVBFDJ73P4MV7BCDE7FYR`) · *"Heisbei's entry is in."* (2026-12-31T16:28:01Z) |
 
 ---
 

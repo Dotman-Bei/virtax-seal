@@ -3,7 +3,7 @@
 - **Project / Canonical Repo:** `Dotman-Bei/virtax-seal` *(PUBLIC — verified Gate 8 on 2026-12-31)*
 - **Event:** virtax Holiday Hackathon (`https://virtax.dev/hackathon/` · Submit: `https://virtax.dev/hackathon/submit/`)
 - **Hard Deadline:** `2027-01-02 23:59 CET` (`2027-01-02T22:59:00Z`)
-- **Active Pass:** **Step `3b` (`MODE: closing`)** — Gates **1–9** and Step `2.5` demo video (`https://youtu.be/tJSc_BLrGwQ`, `2:40` unlisted, verified logged-out) are **DONE**; **Gate 10** (final `Hand in` click & confirmation receipt) is **pending** separate explicit user consent.
+- **Active Pass:** **Step `3b` (`MODE: closing`) — COMPLETE.** All Gates **1–10** (`seal-ops:7..10`) and Step `2.5` demo video (`https://youtu.be/tJSc_BLrGwQ`, `2:40` unlisted) are **DONE**; official entry submitted (`POST /api/hackathon-submit` → `200 OK`, `{"ok":true,"team":"Heisbei","versions":1}`, `x-nf-request-id: 01MB6EVBFDJ73P4MV7BCDE7FYR`).
 - **Last Updated:** 2026-12-31 (session `6dd1481b-8a9f-48e8-beb2-fdb0f0af4e42`, model: Gemini Neon, High effort)
 
 > **Unbreakable Safety Floor:** Zero execution without explicit per-gate user consent (`"run gate N"` / `"run gates N–M"`). Zero plaintext secrets in git, logs, screenshots, or this ledger — secrets live only in git-ignored `.env`, OS keyring, or Virtax `SecretStore` and are referenced by env-var name only.
@@ -56,7 +56,7 @@
 | **7** | Resolve remaining `TBD-post-build:` markers in `README.md` & `docs/gates/submission-draft.md` | **Tier A** (with user-confirmed registration team name & email) | `3b` (closing) | `edit_file` on `README.md` (`demo-video-url`, `ghcr-image-digests`, `live-verify-log`) & `docs/gates/submission-draft.md` (`ghcr-image-digests`, `live-verify-log`, `registered-team-name`, `registered-contact-email`; `public-repo-url` finalized after Gate 8); re-run `README.md` R3-cli-tool v1 + event-overlay conformance check (`PASS`); commit & push | Confirm exact registered `Team name` and `Your email` from `#register` | Ensures zero `TBD-post-build:` markers (except post-flip repo visibility confirmation) and valid R3 README schema before repo flip | `done` |
 | **8** | Secret scan git history & flip `Dotman-Bei/virtax-seal` from private to public (`seal-ops:10a`) | **Tier A** (explicit consent + identity check + history secret scan) | `3b` (closing) | `run_command`: full git-history secret scan (`.env`, private keys, tokens, `storage-state*.json`) + verify `gh auth status` (`Dotman-Bei`) → `gh repo edit Dotman-Bei/virtax-seal --visibility public --accept-visibility-change-consequences` → verify `gh repo view Dotman-Bei/virtax-seal --json visibility --jq .visibility` (`PUBLIC`) + anonymous HTTP reachability check (`https://github.com/Dotman-Bei/virtax-seal`) + finalize `TBD-post-build:public-repo-url` in `submission-draft.md` | Separate explicit consent | Exposes full git history publicly on GitHub | `done` |
 | **9** | Fill & preview hackathon submission form draft (`https://virtax.dev/hackathon/submit/`, `seal-ops:10b`) — **NO submit click** | **Tier A** (public form; Tier B if unexpected challenge appears) | `3b` (closing) | `browser` subagent (`flash`): navigate to `https://virtax.dev/hackathon/submit/`, fill `#hs-team`, `#hs-email`, `#hs-repo` (`https://github.com/Dotman-Bei/virtax-seal`), `#hs-video` (`https://youtu.be/tJSc_BLrGwQ`), `#hs-about`; leave `#hs-demo` optional and hidden `.rgtrap` `name="referral"` blank; verify values & present preview; **STOP before clicking `Hand in`** | Review exact filled preview before authorizing Gate 10 | Form matches team strictly by registered `Team name` + `Your email` | `done` |
-| **10** | Final submit — click `Hand in` on `https://virtax.dev/hackathon/submit/` & record receipt (`seal-ops:10c`) | **Tier B / Tier C** — separate explicit final consent (or user clicks directly) | `3b` (closing) | `browser` subagent clicks `Hand in` in same open tab (or user clicks directly in browser pane); capture confirmation text/screen/receipt; record in ledger, commit, and push | Explicit separate consent (`"run gate 10"`) or direct user click | Official entry hand-in (re-submissions allowed until `2027-01-02 23:59 CET`) | `pending` |
+| **10** | Final submit — click `Hand in` on `https://virtax.dev/hackathon/submit/` & record receipt (`seal-ops:10c`) | **Tier B / Tier C** — separate explicit final consent (or user clicks directly) | `3b` (closing) | `browser` subagent clicks `Hand in` in same open tab (or user clicks directly in browser pane); capture confirmation text/screen/receipt; record in ledger, commit, and push | Explicit separate consent (`"run gate 10"`) or direct user click | Official entry hand-in (re-submissions allowed until `2027-01-02 23:59 CET`) | `done` |
 
 ---
 
@@ -177,3 +177,12 @@ gcloud compute ssh virtax-seal-node --zone=us-central1-a -- '
     - `input[name="referral"]` (honeypot): `""` (confirmed blank/untouched)
     - `#hs-about`: `2,710/3,000` chars (valid, zero truncation)
   - Verified `form.checkValidity() === true`, zero validation errors, zero CAPTCHA/login challenges, and `HAND IN` button visible & **NOT clicked**. Awaiting separate Gate 10 consent.
+- **Gate 10 (`seal-ops:10c` — Final Submit `Hand in`) — `done` (2026-12-31T16:28:01Z, session `6dd1481b`, browser subagent `2569875a`):**
+  - After separate explicit user consent (`"run gate 10"`), submitted `https://virtax.dev/hackathon/submit/` via `POST https://virtax.dev/api/hackathon-submit` → **HTTP `200 OK`**.
+  - **API Response:** `{"ok":true,"team":"Heisbei","versions":1}` (`x-nf-request-id: 01MB6EVBFDJ73P4MV7BCDE7FYR`).
+  - **Verbatim Page Confirmation:**
+    - Kicker: `RECEIVED`
+    - Heading: `Heisbei's entry is in.`
+    - Message: `Every member gets a mail with the links. Questions go to #virtax-hackathon on the Discord.`
+  - **Submitted Links Verified:** `repo = https://github.com/Dotman-Bei/virtax-seal` (`PUBLIC`), `video = https://youtu.be/tJSc_BLrGwQ` (`2:40` unlisted), `demo = ""`, `referral = ""` (honeypot blank), `about` = exact `2,710`-char summary; contact email omitted from git.
+  - **ALL GATES (1–10) AND STEP `3b` CLOSING PASS COMPLETE.**
