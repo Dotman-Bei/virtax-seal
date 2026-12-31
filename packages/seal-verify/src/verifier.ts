@@ -298,6 +298,7 @@ export async function runMoneyShotVerification(opts: VerifyOptions): Promise<Ver
       assert(preHibernateJti.length > 0, "pre-hibernate jti missing");
 
       await opts.client.machine.hibernate(parent!);
+      await opts.client.machine.until(parent!, "hibernated");
       await opts.client.machine.wake(parent!);
       await opts.client.machine.until(parent!, "running");
 
