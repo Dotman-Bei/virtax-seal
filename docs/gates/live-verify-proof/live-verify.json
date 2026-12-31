@@ -1,0 +1,105 @@
+{
+  "verified_at_utc": "2026-12-31T00:11:06.887Z",
+  "virtax_version": "0.1.27",
+  "kernel": "7.0.0-1021-aws",
+  "runner": "github-actions-ubuntu-26.04",
+  "run_id": "52867707692",
+  "commit_sha": "9a4fee5d00ab5e9af60ad758568e4c2b72a22fe9",
+  "images": {
+    "host": "ghcr.io/dotman-bei/virtax-seal-host:v0.1.0",
+    "guest": "ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0",
+    "verify_guest": "docker.io/alpine/curl:8.11.1"
+  },
+  "passed_count": 11,
+  "total_count": 11,
+  "all_passed": true,
+  "seal_host_health": {
+    "audit_count": 17,
+    "ca_kid": "c3e1b0ec673a3d7f",
+    "enclave_key_count": 1,
+    "node": "worker-0",
+    "ok": true,
+    "promotion_count": 1,
+    "revocation_count": 1,
+    "trust_domain": "virtax.local"
+  },
+  "steps": [
+    {
+      "step": 1,
+      "name": "Air-gap & zero-secret boot",
+      "passed": true,
+      "durationMs": 6744,
+      "detail": "parent=mch_00308deb0c410d13b689 air-gapped with 0 env secrets"
+    },
+    {
+      "step": 2,
+      "name": "Initial hypervisor-attested identity",
+      "passed": true,
+      "durationMs": 19,
+      "detail": "spiffe=spiffe://virtax.local/mch/mch_00308deb0c410d13b689 machine-id="
+    },
+    {
+      "step": 3,
+      "name": "Secretless proxy success",
+      "passed": true,
+      "durationMs": 15,
+      "detail": "200 OK host-injected secret verified for mch_00308deb0c410d13b689"
+    },
+    {
+      "step": 4,
+      "name": "Exclusive enclave signing",
+      "passed": true,
+      "durationMs": 19,
+      "detail": "Ed25519 enclave signature cryptographically verified"
+    },
+    {
+      "step": 5,
+      "name": "Live Point capture (before-capture scrub)",
+      "passed": true,
+      "durationMs": 210,
+      "detail": "point=pnt_8097a103c75fb04812f7 scrubbed=4 zeroized=1804B in 0ms"
+    },
+    {
+      "step": 6,
+      "name": "Parent continuity + explicit Agent/Refresh",
+      "passed": true,
+      "durationMs": 59,
+      "detail": "parent kept serving uninterrupted and repopulated /run/virtax-seal"
+    },
+    {
+      "step": 7,
+      "name": "Live fork (after-start-from-point hygiene)",
+      "passed": true,
+      "durationMs": 237,
+      "detail": "clone=mch_9e6466922ced183b9946 rotated machine-id, pre_absent=true, spiffe=spiffe://virtax.local/mch/mch_9e6466922ced183b9946/from/pnt_8097a103c75fb04812f7"
+    },
+    {
+      "step": 8,
+      "name": "Three live clone attacks blocked at hypervisor boundary",
+      "passed": true,
+      "durationMs": 55,
+      "detail": "blocked: TokenBoundToParent + CloneSigningBlocked + ForkQuarantined"
+    },
+    {
+      "step": 9,
+      "name": "Scoped sandbox + explicit promotion",
+      "passed": true,
+      "durationMs": 52,
+      "detail": "sandbox=200, promoted prod=200, exclusive parent enclave still 403"
+    },
+    {
+      "step": 10,
+      "name": "Hibernate + Wake (after-wake refresh)",
+      "passed": true,
+      "durationMs": 374,
+      "detail": "after-wake in 11ms; jti rotated"
+    },
+    {
+      "step": 11,
+      "name": "Live Hosted.Call push revocation + epoch fencing",
+      "passed": true,
+      "durationMs": 65,
+      "detail": "guest_pushed=true epoch=1 old_jwt=403 new_jwt=200"
+    }
+  ]
+}

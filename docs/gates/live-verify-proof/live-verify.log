@@ -1,0 +1,16 @@
+
+> @virtax-seal/seal-verify@0.1.0 verify
+> tsx src/cli.ts run --keep
+
+[PASS] Step 1: Air-gap & zero-secret boot (6744ms) — parent=mch_00308deb0c410d13b689 air-gapped with 0 env secrets
+[PASS] Step 2: Initial hypervisor-attested identity (19ms) — spiffe=spiffe://virtax.local/mch/mch_00308deb0c410d13b689 machine-id=
+[PASS] Step 3: Secretless proxy success (15ms) — 200 OK host-injected secret verified for mch_00308deb0c410d13b689
+[PASS] Step 4: Exclusive enclave signing (19ms) — Ed25519 enclave signature cryptographically verified
+[PASS] Step 5: Live Point capture (before-capture scrub) (210ms) — point=pnt_8097a103c75fb04812f7 scrubbed=4 zeroized=1804B in 0ms
+[PASS] Step 6: Parent continuity + explicit Agent/Refresh (59ms) — parent kept serving uninterrupted and repopulated /run/virtax-seal
+[PASS] Step 7: Live fork (after-start-from-point hygiene) (237ms) — clone=mch_9e6466922ced183b9946 rotated machine-id, pre_absent=true, spiffe=spiffe://virtax.local/mch/mch_9e6466922ced183b9946/from/pnt_8097a103c75fb04812f7
+[PASS] Step 8: Three live clone attacks blocked at hypervisor boundary (55ms) — blocked: TokenBoundToParent + CloneSigningBlocked + ForkQuarantined
+[PASS] Step 9: Scoped sandbox + explicit promotion (52ms) — sandbox=200, promoted prod=200, exclusive parent enclave still 403
+[PASS] Step 10: Hibernate + Wake (after-wake refresh) (374ms) — after-wake in 11ms; jti rotated
+[PASS] Step 11: Live Hosted.Call push revocation + epoch fencing (65ms) — guest_pushed=true epoch=1 old_jwt=403 new_jwt=200
+ALL 11 INVARIANTS PASSED

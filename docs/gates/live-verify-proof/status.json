@@ -1,0 +1,73 @@
+{
+  "health": {
+    "audit_count": 17,
+    "ca_kid": "c3e1b0ec673a3d7f",
+    "enclave_key_count": 1,
+    "node": "worker-0",
+    "ok": true,
+    "promotion_count": 1,
+    "revocation_count": 1,
+    "trust_domain": "virtax.local"
+  },
+  "state": {
+    "ca_kid": "c3e1b0ec673a3d7f",
+    "enclave_keys": {
+      "payments-signer": {
+        "created_at_unix": 1798675864,
+        "exclusive": true,
+        "key_name": "payments-signer",
+        "owner_machine_id": "mch_00308deb0c410d13b689",
+        "public_key_b64": "RhgG0od1u7pg036iv8t/rG43x7t0RzYTmQSIPmKWVVs="
+      }
+    },
+    "known_machines": {
+      "mch_00308deb0c410d13b689": {
+        "first_seen_at_unix": 1798675862,
+        "first_seen_from": null,
+        "machine_id": "mch_00308deb0c410d13b689"
+      },
+      "mch_9e6466922ced183b9946": {
+        "first_seen_at_unix": 1798675865,
+        "first_seen_from": "pnt_8097a103c75fb04812f7",
+        "machine_id": "mch_9e6466922ced183b9946"
+      }
+    },
+    "node": "worker-0",
+    "promotions": {
+      "mch_9e6466922ced183b9946": {
+        "allowed_routes": [
+          "prod"
+        ],
+        "from_point": "pnt_8097a103c75fb04812f7",
+        "machine_id": "mch_9e6466922ced183b9946",
+        "promoted_at_unix": 1798675865,
+        "reason": "seal-verify-promote"
+      }
+    },
+    "revocations": {
+      "mch_00308deb0c410d13b689": 1
+    },
+    "routes": [
+      {
+        "allow_forked": false,
+        "header_name": "Authorization",
+        "name": "prod",
+        "required_labels": {
+          "env": "prod"
+        },
+        "secret_env": "UPSTREAM_PROD_API_KEY",
+        "upstream": "http://127.0.0.1:9500/prod"
+      },
+      {
+        "allow_forked": true,
+        "header_name": "Authorization",
+        "name": "sandbox",
+        "required_labels": {},
+        "secret_env": "UPSTREAM_SANDBOX_API_KEY",
+        "upstream": "http://127.0.0.1:9500/sandbox"
+      }
+    ],
+    "trust_domain": "virtax.local"
+  },
+  "machine_count": 2
+}

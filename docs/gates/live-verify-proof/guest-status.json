@@ -1,0 +1,79 @@
+{
+  "mch_00308deb0c410d13b689": {
+    "name": "seal-parent-1798675861691",
+    "phase": "running",
+    "status": {
+      "machineId": "mch_00308deb0c410d13b689",
+      "machineIdFile": "",
+      "spiffeId": "spiffe://virtax.local/mch/mch_00308deb0c410d13b689",
+      "svidPresent": true,
+      "svidExpiresUnix": 1798676165,
+      "tokenEpoch": 1,
+      "entropyReseededCount": 0,
+      "revokedCount": 1,
+      "hookHistory": [
+        {
+          "moment": "before-capture",
+          "atUnix": 1798675864,
+          "durationMs": 0,
+          "scrubbedFiles": 4,
+          "zeroizedBytes": 1804,
+          "preCaptureFilesAbsent": false,
+          "note": "scrubbed tmpfs before point freeze"
+        },
+        {
+          "moment": "before-capture",
+          "atUnix": 1798675865,
+          "durationMs": 0,
+          "scrubbedFiles": 4,
+          "zeroizedBytes": 1804,
+          "preCaptureFilesAbsent": false,
+          "note": "scrubbed tmpfs before point freeze"
+        },
+        {
+          "moment": "after-wake",
+          "atUnix": 1798675865,
+          "durationMs": 11,
+          "scrubbedFiles": 0,
+          "zeroizedBytes": 0,
+          "preCaptureFilesAbsent": false,
+          "note": "refreshed jti=728459e0-58f8-4bf4-8e05-97dda787197d"
+        }
+      ]
+    }
+  },
+  "mch_9e6466922ced183b9946": {
+    "name": "seal-clone-1798675865234",
+    "phase": "running",
+    "status": {
+      "machineId": "mch_9e6466922ced183b9946",
+      "machineIdFile": "7ad543ec3cbfedda43a098fc7d9b5cb6",
+      "spiffeId": "spiffe://virtax.local/mch/mch_9e6466922ced183b9946/from/pnt_8097a103c75fb04812f7",
+      "svidPresent": true,
+      "svidExpiresUnix": 1798676165,
+      "tokenEpoch": 0,
+      "entropyReseededCount": 1,
+      "revokedCount": 0,
+      "hookHistory": [
+        {
+          "moment": "before-capture",
+          "atUnix": 1798675864,
+          "durationMs": 0,
+          "scrubbedFiles": 4,
+          "zeroizedBytes": 1804,
+          "preCaptureFilesAbsent": false,
+          "note": "scrubbed tmpfs before point freeze"
+        },
+        {
+          "moment": "after-start-from-point",
+          "atUnix": 1798675865,
+          "durationMs": 19,
+          "scrubbedFiles": 0,
+          "zeroizedBytes": 0,
+          "preCaptureFilesAbsent": true,
+          "note": "rotated machine-id=7ad543ec3cbfedda43a098fc7d9b5cb6; host_entropy=true; spiffe=spiffe://virtax.local/mch/mch_9e6466922ced183b9946/from/pnt_8097a103c75fb04812f7"
+        }
+      ]
+    }
+  }
+}

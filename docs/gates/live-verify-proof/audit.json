@@ -1,0 +1,228 @@
+{
+  "events": [
+    {
+      "at_unix": 1798675862,
+      "detail": {
+        "jti": "e3b64a61-5191-4904-9a5b-19380e6c3013",
+        "quarantined": false,
+        "spiffe_id": "spiffe://virtax.local/mch/mch_00308deb0c410d13b689",
+        "token_epoch": 0
+      },
+      "from_point": null,
+      "kind": "svid_issued",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 1
+    },
+    {
+      "at_unix": 1798675864,
+      "detail": {
+        "method": "POST",
+        "route": "prod",
+        "status": 200
+      },
+      "from_point": null,
+      "kind": "proxy_allowed",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 2
+    },
+    {
+      "at_unix": 1798675864,
+      "detail": {
+        "key_name": "payments-signer"
+      },
+      "from_point": null,
+      "kind": "sign_allowed",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 3
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "method": "POST",
+        "route": "prod",
+        "status": 200
+      },
+      "from_point": null,
+      "kind": "proxy_allowed",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 4
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "jti": "3ba91a11-9b26-4db3-bffb-acec904f81b0",
+        "quarantined": false,
+        "spiffe_id": "spiffe://virtax.local/mch/mch_00308deb0c410d13b689",
+        "token_epoch": 0
+      },
+      "from_point": null,
+      "kind": "svid_issued",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 5
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "jti": "21fda24a-33d0-4a01-a2e9-1c1981b75f56",
+        "quarantined": true,
+        "spiffe_id": "spiffe://virtax.local/mch/mch_9e6466922ced183b9946/from/pnt_8097a103c75fb04812f7",
+        "token_epoch": 0
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "svid_issued",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 6
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "error": "TokenBoundToParent"
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "jwt_verify_blocked",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 7
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "error": "CloneSigningBlocked",
+        "key_name": "payments-signer",
+        "owner_machine_id": "mch_00308deb0c410d13b689"
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "sign_blocked",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 8
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "error": "ForkQuarantined",
+        "route": "prod"
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "proxy_blocked",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 9
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "method": "GET",
+        "route": "sandbox",
+        "status": 200
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "proxy_allowed",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 10
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "allowed_routes": [
+          "prod"
+        ],
+        "reason": "seal-verify-promote"
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "promoted",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 11
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "method": "POST",
+        "route": "prod",
+        "status": 200
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "proxy_allowed",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 12
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "error": "CloneSigningBlocked",
+        "key_name": "payments-signer",
+        "owner_machine_id": "mch_00308deb0c410d13b689"
+      },
+      "from_point": "pnt_8097a103c75fb04812f7",
+      "kind": "sign_blocked",
+      "machine_id": "mch_9e6466922ced183b9946",
+      "node": "worker-0",
+      "seq": 13
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "jti": "728459e0-58f8-4bf4-8e05-97dda787197d",
+        "quarantined": false,
+        "spiffe_id": "spiffe://virtax.local/mch/mch_00308deb0c410d13b689",
+        "token_epoch": 0
+      },
+      "from_point": null,
+      "kind": "svid_issued",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 14
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "jti": "940ef201-4941-4feb-8dff-71186cf9e085",
+        "quarantined": false,
+        "spiffe_id": "spiffe://virtax.local/mch/mch_00308deb0c410d13b689",
+        "token_epoch": 1
+      },
+      "from_point": null,
+      "kind": "svid_issued",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 15
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "guest_pushed": true,
+        "new_token_epoch": 1,
+        "re_attested": true,
+        "reason": "seal-verify-live-revoke",
+        "scrubbed_files": 4,
+        "zeroized_bytes": 1804
+      },
+      "from_point": null,
+      "kind": "revoked",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 16
+    },
+    {
+      "at_unix": 1798675865,
+      "detail": {
+        "error": "TokenRevoked"
+      },
+      "from_point": null,
+      "kind": "jwt_verify_blocked",
+      "machine_id": "mch_00308deb0c410d13b689",
+      "node": "worker-0",
+      "seq": 17
+    }
+  ],
+  "next_seq": 17
+}

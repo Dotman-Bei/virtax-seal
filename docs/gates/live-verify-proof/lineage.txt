@@ -1,0 +1,3 @@
+Trust domain: virtax.local  CA kid: c3e1b0ec673a3d7f  Node: worker-0
+- mch_00308deb0c410d13b689 (seal-parent-1798675861691) [running] [ORIGINAL] ep=1
+- mch_9e6466922ced183b9946 (seal-clone-1798675865234) [running] [PROMOTED(prod)] ep=0  <- pnt_8097a103c75fb04812f7 (of mch_00308deb0c410d13b689)
