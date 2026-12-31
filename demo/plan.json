@@ -1,0 +1,111 @@
+{
+  "title": "virtax-seal",
+  "baseUrl": "http://127.0.0.1:4173",
+  "viewport": {
+    "width": 1920,
+    "height": 1080
+  },
+  "layout": "framed",
+  "targetSeconds": 155,
+  "disclosures": [
+    "Visuals render real captured proof artifacts from GitHub Actions live KVM run 52867707692 on stock virtax v0.1.27 (zero fabricated metrics)",
+    "synthetic voice: Kokoro (kokoro-onnx full, af_heart)",
+    "sped-up footage: none",
+    "music: none"
+  ],
+  "scenes": [
+    {
+      "id": "s0",
+      "title": "virtax-seal",
+      "minSeconds": 6,
+      "retakes": 1,
+      "sentences": [
+        "virtax-seal brings fork-safe identity, secretless egress, and anti-clone signing."
+      ]
+    },
+    {
+      "id": "s1",
+      "title": "The 90ms CoW Fork Hazard & Hypervisor Boundary",
+      "minSeconds": 22,
+      "retakes": 3,
+      "sentences": [
+        "Forking a Virtax microVM from a Point copies guest RAM and disk verbatim.",
+        "Secrets in RAM leak into snapshots, and clones share machine IDs.",
+        "virtax-seal runs guests air-gapped with zero secrets in RAM.",
+        "Every call crosses the link-local service, verified via Hosted WhoIs."
+      ]
+    },
+    {
+      "id": "s2",
+      "title": "Captured Live Run #52867707692 — Zero-Secret Parent Boot",
+      "minSeconds": 23,
+      "retakes": 3,
+      "sentences": [
+        "Here is real captured output from our live GitHub Actions run on stock Virtax.",
+        "The parent VM boots air-gapped on Linux KVM with zero secrets.",
+        "It receives a SPIFFE identity in nineteen milliseconds and proxies upstream in fifteen.",
+        "seal-host injects the secret host-side and signs inside its enclave."
+      ]
+    },
+    {
+      "id": "s3",
+      "title": "Lifecycle Hooks — 0ms Scrub, 19ms Fork Hygiene, 11ms Wake",
+      "minSeconds": 23,
+      "retakes": 3,
+      "sentences": [
+        "Before Point capture, seal-guest zeroizes four credential files in zero milliseconds.",
+        "The parent keeps serving via WhoIs, then refreshes tmpfs post-capture.",
+        "When a clone forks from that Point, after-start-from-point finishes hygiene in nineteen milliseconds.",
+        "It proves zero files survived, rotates machine-id, stirs entropy, and re-attests."
+      ]
+    },
+    {
+      "id": "s4",
+      "title": "Money Shot — 3 Clone Attacks Blocked at Hypervisor (403)",
+      "minSeconds": 35,
+      "retakes": 3,
+      "sentences": [
+        "Now the money shot: three live clone attacks.",
+        "First, replaying the parent JWT fails with 403 TokenBoundToParent.",
+        "Second, signing with the parent enclave key fails with 403 CloneSigningBlocked.",
+        "Third, calling the production proxy route fails with 403 ForkQuarantined — all three blocked in fifty-five milliseconds.",
+        "First-seen fork latching keeps clones quarantined after Phase Running.",
+        "Meanwhile, waking the parent refreshes its SVID in eleven milliseconds unquarantined."
+      ]
+    },
+    {
+      "id": "s5",
+      "title": "Lineage Tree, Scoped Promotion & Live Hosted.Call Revoke",
+      "minSeconds": 23,
+      "retakes": 3,
+      "sentences": [
+        "seal-ctl shows live fork lineage and explicit promotion for vetted clones.",
+        "Promotion unlocks production proxy access while exclusive enclave signing stays blocked.",
+        "Live revocation bumps monotonic token epoch one and pushes scrub via Hosted Call.",
+        "In that same second, epoch-zero tokens return 403 while epoch-one succeeds."
+      ]
+    },
+    {
+      "id": "s6",
+      "title": "11/11 Live Invariants in 7.85s · Public GHCR Drop-In",
+      "minSeconds": 15,
+      "retakes": 3,
+      "sentences": [
+        "All eleven invariants pass in under eight seconds on stock Virtax.",
+        "Both services ship as static musl FROM scratch images on GHCR.",
+        "Add two cluster stanzas and run seal-verify on any single-server host."
+      ]
+    },
+    {
+      "id": "s7",
+      "title": "virtax-seal — Run It on Stock Virtax v0.1.27",
+      "minSeconds": 8,
+      "retakes": 1,
+      "sentences": [
+        "Explore the code, proof bundle, and verifier on GitHub under Dotman-Bei.",
+        "Thank you for watching."
+      ]
+    }
+  ],
+  "generatedFrom": "docs/demo/2026-12-31-demo-script.md@sha256:f2f391422e1091b086ee11d2b5dbcd1c4a5896d8502333d05bf10a0b7dd43697"
+}
