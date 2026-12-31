@@ -14,7 +14,7 @@
 - **Submission Draft:** [`docs/gates/submission-draft.md`](../gates/submission-draft.md)
 - **Tollgate Report:** [`docs/tollgate/2026-12-30-tollgate.md`](../tollgate/2026-12-30-tollgate.md)
 - **Routing Profile:** `gemini`
-- **Current Time / Deadline:** `2026-12-31 01:14 CET` → **`2027-01-02 23:59 CET`** (**~70.7 hours** remaining)
+- **Current Time / Deadline:** `2026-12-31 16:48 CET` → **`2027-01-02 23:59 CET`** (**~55.2 hours** remaining)
 - **Prize Goal:** 1st Place (**\$10,000**) out of \$15,000 pool (\$10k / \$3k / \$2k)
 
 ---
@@ -27,8 +27,8 @@
 4. [x] Push public GHCR images (`seal-ops:7` — `a5d2f9a`, anonymous pull `GHCR_PUBLIC_OK`)
 5. [x] Live `virtax v0.1.27` KVM cluster + deploy `seal-host`/`seal-guest` + `mock-upstream` (`seal-ops:8` — **\$0.00** GitHub Actions `ubuntu-26.04`)
 6. [x] Live 11-invariant `seal-verify` run (`seal-ops:9` — **11/11 PASSED in `7.85 s`**, run `52867707692`, commit `2e4f17c`)
-7. [ ] Record & upload **≤ 3-min** live demo video (**Step `2.5` `/demo-studio`** — target `2:25–2:45`!)
-8. [ ] Fill `TBD-post-build:` markers, flip `Dotman-Bei/virtax-seal` public, submit on `https://virtax.dev/hackathon/submit/` (`seal-ops:10` / **Step `3b` closing**)
+7. [x] Record & upload **≤ 3-min** live demo video (**Step `2.5` `/demo-studio`** — `https://youtu.be/tJSc_BLrGwQ`, `2:40`, unlisted, logged-out verified, `69d9943`)
+8. [ ] Fill remaining `TBD-post-build:` markers, flip `Dotman-Bei/virtax-seal` public, submit on `https://virtax.dev/hackathon/submit/` (`seal-ops:10` / **Step `3b` closing**)
 
 ---
 
@@ -42,8 +42,8 @@
 | `1.5` | `frontend-taste` | **SKIPPED** | — | Spec omits `## Frontend contract` (`DEMO OPTIONAL` on submit form) |
 | `2` | `orchestrator` | **DONE** (`ab81de3`) | `Gemini Neon (High)` | 17/17 autonomous commits (0 retries) |
 | `3a` | `gate-concierge` *(Gates 1–6 / `seal-ops:7..9`)* | **DONE** (`2e4f17c`) | `Gemini Neon (High)` | Public GHCR images + **\$0.00** live `virtax v0.1.27` cluster + **11/11** proof bundle (`52867707692`) |
-| `2.5` | `demo-studio` | **NEXT** *(target `2:25–2:45`, hard cap `≤ 3:00`!)* | Recommended: `Gemini Carbon (High)` | `docs/demo/*-demo-script.md`, `demo/`, resolved video URL |
-| `3b` | `gate-concierge` *(closing Gates 7–10 / `seal-ops:10`)* | Pending *(after `2.5`)* | Recommended: `Gemini Neon (High)` | `TBD-post-build:` resolved, repo public, `/hackathon/submit/` receipt |
+| `2.5` | `demo-studio` | **DONE** (`69d9943`) | `Gemini Carbon (High)` | `docs/demo/2026-12-31-demo-script.md`, `demo/`, `https://youtu.be/tJSc_BLrGwQ` (`2:40`, verified logged-out) |
+| `3b` | `gate-concierge` *(closing Gates 7–10 / `seal-ops:10`)* | **NEXT** | Recommended: `Gemini Neon (High)` | `TBD-post-build:` resolved, repo public, `/hackathon/submit/` receipt |
 
 *(Current `guide` session running as: `Gemini Helium (High)`)*
 
@@ -51,7 +51,7 @@
 
 ## Single Next Action
 
-Open a **fresh Antigravity session** with **`Gemini Carbon (High)`** (`tier: standard · effort: high`) and run **Step `2.5` (`/demo-studio`)** to script, render (via headless Playwright animated terminal + architecture/proof visuals directly from the REAL verified `docs/gates/live-verify-proof/` bundle from run `52867707692`), narrate (`Kokoro`), caption, QC, and export **`<= 3:00`** (target `2:25–2:45`). Return here once the video URL is resolved and logged so I can hand you the final **Step `3b` (`/gate-concierge` closing)** kickoff!
+Open a **fresh Antigravity session** with **`Gemini Neon (High)`** (`tier: top · effort: high`) and run **Step `3b` (`/gate-concierge`, `MODE: closing`)** for Gates 7–10 (`seal-ops:10`): resolve remaining `TBD-post-build:` markers in `README.md` & `submission-draft.md`, scan git history for zero secrets, flip `Dotman-Bei/virtax-seal` **public**, fill & preview `https://virtax.dev/hackathon/submit/` (separate consent before final `Hand in` click!), and return here with the confirmation receipt so I can close the runsheet!
 
 ---
 
