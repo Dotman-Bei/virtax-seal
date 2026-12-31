@@ -5,9 +5,9 @@ Fork-safe zero-trust workload identity, secretless outbound credential proxy, an
 
 ## Demo
 
-- **Demo video (<= 3 min):** TBD-post-build:demo-video-url
-- **Published OCI images:** TBD-post-build:ghcr-image-digests
-- **Live cluster verification report:** TBD-post-build:live-verify-log
+- **Demo video (<= 3 min):** https://youtu.be/tJSc_BLrGwQ (`2:40`, live 11-invariant proof on stock `virtax v0.1.27`)
+- **Published OCI images:** `ghcr.io/dotman-bei/virtax-seal-host:v0.1.0` (`sha256:f267b483f158ecc8d833337c9d66c47faa9f1e1913b0ba1453772d8ceb20afa5`) · `ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0` (`sha256:fba22b4e2eb5c3ee32388a88d52d5098e8849a16fa2576f7fb2d4f743007cb14`)
+- **Live cluster verification report:** [GitHub Actions Run `52867707692`](https://github.com/Dotman-Bei/virtax-seal/actions/runs/52867707692) (`ALL 11 INVARIANTS PASSED` in `7.85 s` on stock `virtax v0.1.27`) · archived redacted proof bundle in [`docs/gates/live-verify-proof/`](docs/gates/live-verify-proof/)
 
 ## What it does
 
@@ -32,7 +32,7 @@ npm test
 
 - **Event:** virtax Holiday Hackathon (`21 Dec 2026 – 2 Jan 2027 23:59 CET`, single open `$15,000` engineering challenge)
 - **Target categories:** Host and guest services (`[[cluster.host_services]]` + `[[cluster.guest_services]]` + `Hosted.WhoIs`/`Call` + all 3 hooks) & Safer / Identity
-- **Team:** Dotman-Bei
+- **Team:** heisbei (`Dotman-Bei`)
 - **Built during the hackathon:** 100% of `crates/seal-core`, `crates/seal-host`, `crates/seal-guest`, `packages/mock-upstream`, `packages/seal-ctl`, `packages/seal-verify`, and `deploy/` was designed and implemented from scratch during the virtax Holiday Hackathon (Dec 30, 2026 – Jan 2, 2027). No prior codebase was carried over.
 
 ## Install

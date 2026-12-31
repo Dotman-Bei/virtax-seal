@@ -14,8 +14,8 @@
 | 1 | Register team at `https://virtax.dev/hackathon/#register` | **ALREADY DONE** | User confirmed 2026-12-30 |
 | 2 | Join `#virtax-hackathon` on boxd Discord (`https://discord.gg/ka46ermEUB`) | **ALREADY DONE** | User confirmed 2026-12-30 |
 | 3 | Star `boxd-sh/virtax` on GitHub | **ALREADY DONE** | User confirmed 2026-12-30 |
-| 4 | Push public `FROM scratch` OCI images to GHCR (`seal-ops:7`) | Pending (human gate) | `TBD-post-build:ghcr-image-digests` |
-| 5 | Run live `seal-verify` on stock `virtax v0.1.27` cluster (`seal-ops:8`–`9`) | Pending (human gate) | `TBD-post-build:live-verify-log` |
+| 4 | Push public `FROM scratch` OCI images to GHCR (`seal-ops:7`) | **DONE (Gate 2)** | `ghcr.io/dotman-bei/virtax-seal-host:v0.1.0` (`sha256:f267b483f158ecc8d833337c9d66c47faa9f1e1913b0ba1453772d8ceb20afa5`) · `ghcr.io/dotman-bei/virtax-seal-guest:v0.1.0` (`sha256:fba22b4e2eb5c3ee32388a88d52d5098e8849a16fa2576f7fb2d4f743007cb14`) |
+| 5 | Run live `seal-verify` on stock `virtax v0.1.27` cluster (`seal-ops:8`–`9`) | **DONE (Gates 4–6)** | [GitHub Actions Run `52867707692`](https://github.com/Dotman-Bei/virtax-seal/actions/runs/52867707692) (`ALL 11 INVARIANTS PASSED` in `7.85 s`) · proof archived in `docs/gates/live-verify-proof/` |
 | 6 | Record & upload live demo video (`<= 3 minutes` hard cap) | **DONE (Step `2.5`)** | `https://youtu.be/tJSc_BLrGwQ` (`2:40` / `160 s`, unlisted, verified logged-out 2026-12-31) |
 | 7 | Flip `Dotman-Bei/virtax-seal` from private to **public** (`seal-ops:10`) | Pending (Step `3`) | `TBD-post-build:public-repo-url` |
 | 8 | Submit form at `https://virtax.dev/hackathon/submit/` | Pending (Step `3`) | Confirmation receipt |
@@ -25,10 +25,10 @@
 ## Exact Portal Fields (`https://virtax.dev/hackathon/submit/`)
 
 ### 1. `Team name` (`#hs-team`, max 60 chars, required)
-`TBD-post-build:registered-team-name` *(must match exact team name registered at `#register`)*
+`heisbei` *(exact team name registered at `#register`)*
 
 ### 2. `Your email` (`#hs-email`, max 120 chars, required)
-`TBD-post-build:registered-contact-email` *(must match a registered team member email)*
+*(Provided directly by user at Gate 9 browser form fill — intentionally omitted from git for privacy.)*
 
 ### 3. `Code` (`#hs-repo`, max 400 chars, required — public repo with 3-part README: what it does, how to run it, what is new)
 `https://github.com/Dotman-Bei/virtax-seal` *(currently private; confirm public via `seal-ops:10`: `TBD-post-build:public-repo-url`)*
